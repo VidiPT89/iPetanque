@@ -339,3 +339,20 @@ struct StarsView: View {
         .accessibilityLabel("\(count)/3")
     }
 }
+
+/// The app icon, drawn with the same rounded corners as on the home screen.
+struct AppLogo: View {
+    var size: CGFloat = 96
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous)
+        Image("Logo")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: size, height: size)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: max(0.5, size / 160)).allowsHitTesting(false))
+            .shadow(color: .black.opacity(0.35), radius: size * 0.1, y: size * 0.04)
+            .accessibilityLabel("iPetanque")
+    }
+}

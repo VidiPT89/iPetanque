@@ -107,6 +107,15 @@ struct MatchView: View {
         return parts.joined(separator: ". ")
     }
 
+    /// The lens shows once the jack is down, while the end is being played.
+    private var showLens: Bool {
+        guard controller.world.liveJack != nil, !controller.paused, !controller.showTopView else { return false }
+        switch controller.phase {
+        case .aiming(_, jack: false), .flying, .settling: return true
+        default: return false
+        }
+    }
+
     // MARK: HUD
 
     @ViewBuilder
@@ -122,7 +131,19 @@ struct MatchView: View {
             }
             .padding(.horizontal, 14)
             .padding(.top, max(top, 12) + 4)
-            turnChip
+            // The lens sits on the turn line, on the side away from the pause button.
+            ZStack(alignment: app.settings.pauseHand == .right ? .topLeading : .topTrailing) {
+                turnChip
+                    .frame(maxWidth: .infinity)
+                if showLens {
+                    JackLens(controller: controller)
+                        .transition(.scale(scale: 0.6).combined(with: .opacity))
+                }
+            }
+            // As wide as the scoreboard and pause button, so on iPad it stays under the scoreboard.
+            .frame(maxWidth: 584, alignment: app.settings.pauseHand == .right ? .leading : .trailing)
+            .padding(.horizontal, 14)
+            .animation(Motion.surface, value: showLens)
             Spacer()
             if controller.humanAiming {
                 VStack(spacing: 12) {
@@ -251,7 +272,7 @@ struct MatchView: View {
     private var overlays: some View {
         ZStack {
             if case let .toss(first) = controller.phase {
-                CoinToss(winner: first, nameA: controller.name(.a), nameB: controller.name(.b),
+                CoinToss(winner: first, startText: controller.startsText(first),
                          setA: controller.playerSet, setB: controller.rivalSet)
                     .allowsHitTesting(false)
                     .transition(.opacity)
@@ -361,7 +382,7 @@ struct Scoreboard: View {
                         Text("●")
                             .font(.system(size: 8))
                             .foregroundStyle(Palette.amber)
-                            .accessibilityLabel(app.t(.holdsPoint, controller.name(team)))
+                            .accessibilityLabel(controller.holdsText(team))
                     }
                 }
                 if team == .a {
@@ -400,6 +421,74 @@ struct Scoreboard: View {
 }
 
 /// Roll, Half lob, High lob, Shot.
+/// A small live view from above, centred on the jack: who is closest, at a glance.
+/// Tapping it opens the full view from above.
+struct JackLens: View {
+    let controller: MatchController
+    @Environment(AppModel.self) private var app
+    private let diameter: CGFloat = 108
+
+    var body: some View {
+        Button {
+            controller.showTopView = true
+            SoundEngine.shared.play(.tape)
+        } label: {
+            TimelineView(.periodic(from: .now, by: 1.0 / 20)) { _ in
+                Canvas { ctx, size in draw(ctx, size: size) }
+            }
+            .frame(width: diameter, height: diameter)
+            .clipShape(Circle())
+            .overlay(Circle().strokeBorder(.white.opacity(0.75), lineWidth: 2))
+            .shadow(color: .black.opacity(0.35), radius: 8, y: 4)
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel(app.t(.measureTitle))
+        .accessibilityIdentifier("jackLens")
+    }
+
+    private func draw(_ ctx: GraphicsContext, size: CGSize) {
+        let world = controller.world
+        let look = TerrainLook.of(controller.terrain)
+        ctx.fill(Path(ellipseIn: CGRect(origin: .zero, size: size)),
+                 with: .radialGradient(Gradient(colors: [Color(hex: look.groundLight), Color(hex: look.ground)]),
+                                       center: CGPoint(x: size.width / 2, y: size.height / 2), startRadius: 0, endRadius: size.width * 0.6))
+        guard let jack = world.liveJack else { return }
+        // Fit the boules within 1.2 m of the jack; never zoom closer than 40 cm.
+        let near = world.liveBoules.map { $0.ground.distance(to: jack.ground) }.filter { $0 < 1.2 }
+        let reach = max(0.4, (near.max() ?? 0) + 0.12)
+        let scale = Double(size.width / 2) * 0.92 / reach
+        let c = CGPoint(x: size.width / 2, y: size.height / 2)
+        // Seen from the circle: further away is up the lens.
+        func point(_ p: Vec2) -> CGPoint {
+            CGPoint(x: c.x + CGFloat((p.x - jack.ground.x) * scale), y: c.y - CGFloat((p.y - jack.ground.y) * scale))
+        }
+        for k in stride(from: 0.25, through: reach, by: 0.25) {
+            let r = CGFloat(k * scale)
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)),
+                       with: .color(.white.opacity(0.22)), lineWidth: 1)
+        }
+        let closest = Dictionary(grouping: world.liveBoules.filter { $0.kind.team != nil }, by: { $0.kind.team! })
+            .mapValues { $0.min { $0.ground.distance(to: jack.ground) < $1.ground.distance(to: jack.ground) }! }
+        // Training and lessons have no rival: no point to hold.
+        let scored = controller.config.mode.isMatch || controller.daily != nil
+        let holderID = scored ? controller.holder.flatMap { closest[$0]?.id } : nil
+        for b in world.liveBoules {
+            guard let team = b.kind.team else { continue }
+            let p = point(b.ground)
+            let r = max(6.5, CGFloat(b.radius * scale))
+            let rect = CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)
+            ctx.fill(Path(ellipseIn: rect.offsetBy(dx: 0.8, dy: 1.4)), with: .color(.black.opacity(0.3)))
+            let set = team == .a ? controller.playerSet : controller.rivalSet
+            ctx.draw(Image(uiImage: BouleArt.icon(set, frame: 3)), in: rect)
+            if b.id == holderID {
+                ctx.stroke(Path(ellipseIn: rect.insetBy(dx: -3, dy: -3)), with: .color(Palette.amber), lineWidth: 2.2)
+            }
+        }
+        let jr = max(3.5, CGFloat(jack.radius * scale))
+        ctx.draw(Image(uiImage: BouleArt.jack), in: CGRect(x: c.x - jr, y: c.y - jr, width: 2 * jr, height: 2 * jr))
+    }
+}
+
 /// In a lesson the throw is fixed: a chip with its name and the one thing to remember.
 struct LessonChip: View {
     let lesson: Lesson
@@ -562,8 +651,7 @@ struct ThinkingDots: View {
 /// The coin at the start of the match.
 struct CoinToss: View {
     let winner: Team
-    let nameA: String
-    let nameB: String
+    let startText: String
     let setA: BouleSet
     let setB: BouleSet
     @Environment(AppModel.self) private var app
@@ -594,7 +682,7 @@ struct CoinToss: View {
                     }
                     .rotation3DEffect(.degrees(angle), axis: (1, 0, 0))
                     .offset(y: lift)
-                    Text(t > 1.75 ? app.t(.tossStarts, winner == .a ? nameA : nameB) : " ")
+                    Text(t > 1.75 ? startText : " ")
                         .font(.system(.title3, design: .rounded).weight(.heavy))
                         .foregroundStyle(Palette.amber)
                         .opacity(smoothstep((t - 1.75) / 0.3))

@@ -79,7 +79,9 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .top, spacing: 12) {
+            AppLogo(size: 62)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Wordmark(size: 38, color: .white)
                     .shadow(color: .black.opacity(0.4), radius: 10, y: 3)

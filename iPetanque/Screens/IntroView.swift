@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The short opening: a steel boule rolls in, strikes the orange jack with a clink and a puff of dust,
-/// the name forms letter by letter, the authorship lines fade in, then it opens onto the home screen.
+/// the logo springs up with a glint, the authorship lines fade in, then it opens onto the home screen.
 struct IntroView: View {
     let onFinish: () -> Void
 
@@ -79,14 +79,15 @@ struct IntroView: View {
             }
             .opacity(fade)
             VStack(spacing: 0) {
-                Spacer().frame(height: groundY + r * 1.9)
-                title(t: t, size: size)
+                Spacer().frame(height: groundY + r * 1.6)
+                logo(t: t, size: size)
+                    .opacity(reduceMotion ? fade : 1)
                 Text("Petanca")
                     .font(.system(size: min(18, size.width * 0.045), weight: .heavy, design: .rounded).smallCaps())
                     .tracking(3)
                     .foregroundStyle(Palette.amber)
                     .opacity(reduceMotion ? fade : smoothstep((t - titleAt - 0.55) / 0.35))
-                    .padding(.top, 2)
+                    .padding(.top, 10)
                     .accessibilityHidden(true)
                 Spacer()
                 credits
@@ -101,24 +102,32 @@ struct IntroView: View {
         .opacity(1 - exitP)
     }
 
-    private func title(t: Double, size: CGSize) -> some View {
-        let letters = Array("iPetanque")
-        let fontSize = min(64, size.width * 0.15)
-        return HStack(spacing: 0) {
-            ForEach(letters.indices, id: \.self) { i in
-                let p = reduceMotion ? 1 : smoothstep((t - titleAt - Double(i) * 0.055) / 0.28)
-                Text(String(letters[i]))
-                    .font(Typo.title(fontSize))
-                    .foregroundStyle(i == 0 ? Palette.orange : Palette.whitewash)
-                    .opacity(p)
-                    .offset(y: (1 - p) * 14)
-                    .scaleEffect(0.85 + 0.15 * p, anchor: .bottom)
-            }
-        }
-        .tracking(-fontSize * 0.02)
-        .shadow(color: Palette.orange.opacity(0.35), radius: 18)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("iPetanque")
+    /// The app icon springs up just after the strike, then a glint runs across it.
+    private func logo(t: Double, size: CGSize) -> some View {
+        let side = min(170, size.width * 0.42, size.height * 0.19)
+        let p = reduceMotion ? 1 : smoothstep((t - titleAt) / 0.5)
+        let pop = reduceMotion ? 1 : Self.easeOutBack(p)
+        let glint = reduceMotion ? 1.2 : (t - titleAt - 0.45) / 0.7
+        let shape = RoundedRectangle(cornerRadius: side * 0.2237, style: .continuous)
+        return AppLogo(size: side)
+            .overlay(
+                LinearGradient(colors: [.clear, .white.opacity(0.55), .clear],
+                               startPoint: UnitPoint(x: glint - 0.25, y: glint - 0.45),
+                               endPoint: UnitPoint(x: glint + 0.05, y: glint - 0.15))
+                    .blendMode(.screen)
+                    .clipShape(shape)
+                    .allowsHitTesting(false)
+            )
+            .shadow(color: Palette.orange.opacity(0.35 * p), radius: 26)
+            .scaleEffect(0.6 + 0.4 * pop)
+            .offset(y: (1 - p) * 24)
+            .opacity(reduceMotion ? 1 : p)
+    }
+
+    /// Overshoots a little before settling.
+    private static func easeOutBack(_ x: Double) -> Double {
+        let c1 = 1.70158, c3 = c1 + 1
+        return 1 + c3 * pow(x - 1, 3) + c1 * pow(x - 1, 2)
     }
 
     private var credits: some View {

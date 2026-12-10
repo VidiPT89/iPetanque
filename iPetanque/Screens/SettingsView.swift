@@ -68,7 +68,8 @@ struct SettingsView: View {
                     }
                     section(app.t(.about)) {
                         VStack(spacing: 8) {
-                            Wordmark(size: 30)
+                            AppLogo(size: 104)
+                                .padding(.bottom, 4)
                             Text(L10n.developedBy)
                                 .font(.system(.subheadline, design: .rounded).weight(.semibold))
                                 .foregroundStyle(Palette.text)

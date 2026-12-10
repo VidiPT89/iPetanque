@@ -80,7 +80,8 @@ enum L10n {
         case rollHow, halfLobHow, highLobHow, shotHow, rollExercise, halfLobExercise, highLobExercise, shotExercise
         case verdictClose, verdictShort, verdictLong, verdictLeft, verdictRight, verdictDead
         case verdictHitGuard, verdictMissed, verdictRafle, verdictOnTheFly, verdictCarreau
-        case aimStraight, aimOffset, learnInAcademy, recAcademy
+        case aimStraight, aimOffset, learnInAcademy, recAcademy, landedAt
+        case youHoldPoint, youScore, jackDeadYouScore, youStart
     }
 
     static func text(_ key: Key, _ lang: Language) -> String {
@@ -375,6 +376,11 @@ enum L10n {
         .aimOffset: "Pontaria: %@, %d graus",
         .learnInAcademy: "Aprender na Academia",
         .recAcademy: "Estrelas da academia",
+        .landedAt: "A %d cm",
+        .youHoldPoint: "Tens o ponto",
+        .youScore: "Marcas %d",
+        .jackDeadYouScore: "Bolim fora: marcas %d",
+        .youStart: "Começas tu",
     ]
 
     static let en: [Key: String] = [
@@ -664,5 +670,10 @@ enum L10n {
         .aimOffset: "Aim: %@, %d degrees",
         .learnInAcademy: "Learn in the Academy",
         .recAcademy: "Academy stars",
+        .landedAt: "%d cm away",
+        .youHoldPoint: "You hold the point",
+        .youScore: "You score %d",
+        .jackDeadYouScore: "Jack out: you score %d",
+        .youStart: "You start",
     ]
 }

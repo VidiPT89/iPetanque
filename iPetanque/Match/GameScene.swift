@@ -47,6 +47,10 @@ final class GameScene: SKScene {
     private let holderRing = SKShapeNode()
     private var scoringRings: [Int: SKShapeNode] = [:]
     private let targetRing = SKShapeNode()
+    private let trailNode = SKShapeNode()
+    /// The flight of the last boule thrown, in world space, so it stays in place as the camera moves.
+    private var trailPoints: [Vec3] = []
+    private var trailID: Int?
     private var ringNodes: [SKShapeNode] = []
     private var tapeNodes: [Int: (SKShapeNode, SKLabelNode)] = [:]
     private let flashNode = SKSpriteNode(color: .white, size: CGSize(width: 10, height: 10))
@@ -75,6 +79,12 @@ final class GameScene: SKScene {
         bodyLayer.zPosition = 10
         effectLayer.zPosition = 500
         for n in [markLayer, shadowLayer, overlayLayer, bodyLayer, effectLayer] { addChild(n) }
+        trailNode.lineCap = .round
+        trailNode.lineJoin = .round
+        trailNode.strokeColor = UIColor(white: 1, alpha: 0.38)
+        trailNode.glowWidth = 1.5
+        trailNode.zPosition = 5
+        overlayLayer.addChild(trailNode)
         for shape in [aimLine, aimArc, aimMark, holderRing, targetRing] {
             shape.isAntialiased = true
             overlayLayer.addChild(shape)
@@ -172,6 +182,7 @@ final class GameScene: SKScene {
         updateUniforms(source: source)
         placeBackdrop()
         drawBodies(source: source, dt: dt)
+        drawTrail(source: source, dt: dt)
         drawMarks(source: source)
         drawOverlays(source: source)
         updateFlyers(dt: dt)
@@ -338,6 +349,34 @@ final class GameScene: SKScene {
         if source.cameraFocus != .showcase {
             SoundEngine.shared.setRoll(speed: fastest, terrain: terrain)
         }
+    }
+
+    /// A faint line behind a boule in the air, fading once it has landed.
+    private func drawTrail(source: SceneSource, dt: Double) {
+        let flying = source.world.bodies.first { $0.alive && !$0.grounded && !$0.resting && $0.p.z > $0.radius + 0.02 && $0.speed > 1 }
+        if let b = flying {
+            if b.id != trailID {
+                trailID = b.id
+                trailPoints = []
+            }
+            if trailPoints.last.map({ ($0 - b.p).length > 0.07 }) ?? true { trailPoints.append(b.p) }
+            trailNode.alpha = reduceMotion ? 0 : 1
+        } else {
+            trailNode.alpha = max(0, trailNode.alpha - CGFloat(dt * 1.4))
+            if trailNode.alpha == 0 { trailPoints = [] }
+        }
+        guard trailPoints.count > 1 else {
+            trailNode.path = nil
+            return
+        }
+        let path = CGMutablePath()
+        var started = false
+        for p in trailPoints {
+            guard let (pt, _) = project(p) else { continue }
+            if started { path.addLine(to: pt) } else { path.move(to: pt); started = true }
+        }
+        trailNode.path = path
+        trailNode.lineWidth = 2
     }
 
     private func drawMarks(source: SceneSource) {

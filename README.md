@@ -22,12 +22,14 @@
 - ✅ Five terrains, each with its own ground, light and sound: Village Square, Town Garden, Beach at Dusk, Pine Wood and a Provence Boulodrome
 - ✅ A rival that plays by the same rules and the same physics, in three levels: Beginner, Club Player and Champion
 - ✅ A tape measure that comes out when two boules are too close to call
+- ✅ A live lens from above, centred on the jack, that shows who holds the point while you aim; tap it for the full view
+- ✅ After every boule, how far it stopped from the jack, and a faint trail behind each boule in flight
 - ✅ Academy: one lesson for each throw, explaining when to use it and how it is done, with a five-attempt exercise where every attempt is explained (short, long, left, right, on the fly, carreau)
 - ✅ Training workshops for pointing, shooting and the carreau, scored in stars
 - ✅ Play of the Day: one seeded situation per calendar day, the same on every device, with a streak of days
 - ✅ Algarve Tournament: knockout rounds across the terrains, with a cup at the end
 - ✅ Twelve sets of boules to unlock, all drawn in code; they are cosmetic and never change the throw
-- ✅ A short opening presentation, then straight into the home screen
+- ✅ A short opening presentation where the app icon springs up after the boule strikes the jack, then straight into the home screen
 - ✅ Language in Settings: Português (PT-PT) and English, independent of the system language
 - ✅ Dark mode, Light mode and System mode, in Settings
 - ✅ Colour identity taken from [ividi.dev](https://ividi.dev/): burnt orange, amber and near-black
@@ -96,7 +98,7 @@ The engine, rules, rival, storage and text catalogue are tested on macOS, withou
 
 The checks cover flight, bounce and roll on every terrain, collisions and the carreau, the order of play, equal distances, scoring, void ends, a dead jack and dead boules, the rival at each level, the daily situation for a given date, old saves, and that every user-facing string exists in both languages.
 
-In Xcode, `⌘U` runs those same tests plus interface tests on the simulator: the opening presentation, starting, pausing and leaving a match, a real pull and release on the terrain, switching language and appearance, the collection and records on a fresh install, and landscape on iPad.
+In Xcode, `⌘U` runs those same tests plus interface tests on the simulator: the opening presentation, starting, pausing and leaving a match, a real pull and release on the terrain, switching language and appearance, the collection and records on a fresh install, an academy lesson, the link from the rules to the academy, and landscape on iPad.
 
 ## 📄 License
 

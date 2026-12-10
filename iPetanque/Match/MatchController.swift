@@ -261,6 +261,19 @@ final class MatchController: SceneSource {
         }
     }
 
+    /// The player against the rival, or alone: messages speak to them directly.
+    func isYou(_ team: Team) -> Bool {
+        team == .a && config.mode != .twoPlayers
+    }
+
+    func holdsText(_ team: Team) -> String {
+        isYou(team) ? app.t(.youHoldPoint) : app.t(.holdsPoint, name(team))
+    }
+
+    func startsText(_ team: Team) -> String {
+        isYou(team) ? app.t(.youStart) : app.t(.tossStarts, name(team))
+    }
+
     var rivalPersona: RivalPersona? {
         switch config.mode {
         case let .versus(level): return .forLevel(level)
@@ -539,7 +552,7 @@ final class MatchController: SceneSource {
         SoundEngine.shared.play(.coin)
         await sleep(2.3)
         guard !Task.isCancelled else { return }
-        show(app.t(.tossStarts, name(first)), kind: .info, for: 1.8)
+        show(startsText(first), kind: .info, for: 1.8)
         await sleep(0.6)
         await nextTurn()
     }
@@ -661,11 +674,20 @@ final class MatchController: SceneSource {
             updateHolder()
             if let holder, !carreau {
                 Haptics.shared.play(.selection)
-                show(app.t(.holdsPoint, name(holder)), kind: holder == .a || config.mode == .twoPlayers ? .good : .info, for: 1.6)
+                var text = holdsText(holder)
+                if let cm = thrownGapCentimetres() { text = "\(app.t(.landedAt, cm)) · \(text)" }
+                show(text, kind: holder == .a || config.mode == .twoPlayers ? .good : .info, for: 1.8)
             }
             await sleep(carreau ? 1.8 : 1.1)
             await nextTurn()
         }
+    }
+
+    /// How far the boule just thrown stopped from the jack, edge to edge.
+    private func thrownGapCentimetres() -> Int? {
+        guard let id = thrownID, let b = world.body(id), b.alive, let jack = world.liveJack else { return nil }
+        let gap = max(0, b.ground.distance(to: jack.ground) - b.radius - jack.radius)
+        return Int((gap * 100).rounded())
     }
 
     private func celebrateCarreau() {
@@ -742,10 +764,10 @@ final class MatchController: SceneSource {
                     SoundEngine.shared.play(.scoreTick)
                     Haptics.shared.play(.light)
                 }
-                show(app.t(.endScores, name(team), n), kind: team == .a || config.mode == .twoPlayers ? .good : .bad)
+                show(isYou(team) ? app.t(.youScore, n) : app.t(.endScores, name(team), n), kind: team == .a || config.mode == .twoPlayers ? .good : .bad)
             } else {
                 displayScore[team.rawValue] += n
-                show(app.t(.jackDeadPoints, name(team), n), kind: team == .a ? .good : .bad)
+                show(isYou(team) ? app.t(.jackDeadYouScore, n) : app.t(.jackDeadPoints, name(team), n), kind: team == .a ? .good : .bad)
             }
             SoundEngine.shared.play(.point)
             if team == .a {
@@ -917,7 +939,7 @@ final class MatchController: SceneSource {
     private func announceTurn(_ team: Team) {
         guard UIAccessibility.isVoiceOverRunning else { return }
         var parts = [config.mode == .twoPlayers ? app.t(.turnOf, name(team)) : app.t(.yourTurn)]
-        if let h = holder { parts.append(app.t(.holdsPoint, name(h))) }
+        if let h = holder { parts.append(holdsText(h)) }
         parts.append(app.t(.boulesLeft, remaining(team)))
         UIAccessibility.post(notification: .announcement, argument: parts.joined(separator: ". "))
     }

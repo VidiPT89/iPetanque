@@ -90,6 +90,11 @@ final class iPetanqueUITests: XCTestCase {
         let chip = app.descendants(matching: .any)["lessonChip"]
         XCTAssertTrue(chip.waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["style.halfLob"].exists, "The throw is fixed in a lesson")
+        let lens = app.buttons["jackLens"]
+        XCTAssertTrue(lens.waitForExistence(timeout: 3), "The lens shows once the jack is down")
+        lens.tap()
+        XCTAssertTrue(app.buttons["closeTopView"].waitForExistence(timeout: 3))
+        app.buttons["closeTopView"].tap()
         let surface = app.descendants(matching: .any)["throwSurface"]
         let from = surface.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
         from.press(forDuration: 0.15, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: .slow, thenHoldForDuration: 0.1)
