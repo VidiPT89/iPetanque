@@ -16,6 +16,7 @@
 
 - ✅ Pétanque by the real rules: the team without the point plays, one point for every boule closer than the rival's best, first to 13
 - ✅ Three formats: **Singles**, **Doubles** and **Triples**, against a rival or with two players on the same device
+- ✅ Three lengths: first to 13, first to 7, or a single end for a two-minute game
 - ✅ Four throws: **Roll**, **Half lob**, **High lob** and **Shot**, pulled back and released, with a landing mark, a short aim line and a touch of spin
 - ✅ Steel that behaves like steel: flight, bounce, roll and collisions with real mass, and a carreau when you hit a boule dead on
 - ✅ Five terrains, each with its own ground, light and sound: Village Square, Town Garden, Beach at Dusk, Pine Wood and a Provence Boulodrome
@@ -78,11 +79,11 @@ xcodebuild -project iPetanque.xcodeproj -scheme iPetanque \
 
 ## 📖 Usage
 
-From home, swipe to a terrain, then tap **Play** or pick a mode. Choose Singles, Doubles or Triples, and Beginner, Club Player or Champion.
+From home, swipe to a terrain, then tap **Play** or pick a mode. Choose Singles, Doubles or Triples, the length (13, 7 or one end), and Beginner, Club Player or Champion.
 
 The team that wins the toss throws the jack, then the first boule. Pick a throw (**Roll**, **Half lob**, **High lob** or **Shot**), touch the circle, pull back and release: the direction of the pull aims, its length sets the power, and the mark on the ground shows where the boule will land. After that, whoever does not hold the point plays, until they take it or run out of boules. When every boule is on the ground, the closest team scores one point for each boule nearer the jack than the rival's best. First to 13 wins.
 
-Tap **Measure** at any time for the view from above. **Training** has workshops for pointing, shooting and the carreau. **Play of the Day** is one seeded situation for the calendar day. **Algarve Tournament** takes you through the terrains to the cup. **Collection** shows every set of boules you have opened; tap one to play with it. **Records** keeps matches, wins, carreaux and the daily streak on the device. **Settings** is where you choose Português (PT-PT) or English, and Dark, Light or System appearance, plus sound, haptics, match length, throw sensitivity, the aim line and the hand for the pause button.
+Tap **Measure** at any time for the view from above. **Pause** shows the rules of the mode and lets you resume, save and leave, restart or abandon. **Training** has workshops for pointing, shooting and the carreau. **Play of the Day** is one seeded situation for the calendar day. **Algarve Tournament** takes you through the terrains to the cup. **Collection** shows every set of boules you have opened; tap one to play with it. **Records** keeps matches, wins, losses, carreaux and the daily streak on the device. **Settings** is where you choose Português (PT-PT) or English, and Dark, Light or System appearance, plus sound, haptics, match length, throw sensitivity, the aim line and the hand for the pause button.
 
 ## 🧪 Testing
 
