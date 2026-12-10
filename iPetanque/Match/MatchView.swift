@@ -50,6 +50,7 @@ struct MatchView: View {
         .onDisappear { controller.stop() }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active && controller.phase != .finished {
+                controller.cancelAim()
                 controller.paused = true
                 controller.save()
             }
@@ -75,7 +76,7 @@ struct MatchView: View {
             )
             .accessibilityElement()
             .accessibilityLabel(app.t(.throwAction))
-            .accessibilityValue("\(app.t(controller.style.nameKey)). \(app.t(.power)): \(app.t(.powerValue, Int(axPower * 100)))")
+            .accessibilityValue(throwDescription)
             .accessibilityAddTraits(.isButton)
             .accessibilityAdjustableAction { dir in
                 switch dir {
@@ -85,10 +86,25 @@ struct MatchView: View {
                 }
             }
             .accessibilityAction { controller.accessibleThrow(power: axPower, lateral: axLateral) }
-            .accessibilityAction(named: Text(app.t(.aimLeft))) { axLateral = min(0.3, axLateral + 0.02) }
-            .accessibilityAction(named: Text(app.t(.aimRight))) { axLateral = max(-0.3, axLateral - 0.02) }
+            // A positive heading turns towards +x, which is the right of the screen.
+            .accessibilityAction(named: Text(app.t(.aimLeft))) { axLateral = max(-0.3, axLateral - 0.02) }
+            .accessibilityAction(named: Text(app.t(.aimRight))) { axLateral = min(0.3, axLateral + 0.02) }
             .accessibilityHidden(!controller.humanAiming)
             .accessibilityIdentifier("throwSurface")
+    }
+
+    /// For VoiceOver: the throw being prepared, then where the jack and the closest boule are.
+    private var throwDescription: String {
+        var parts = [app.t(controller.style.nameKey), "\(app.t(.power)): \(app.t(.powerValue, Int(axPower * 100)))"]
+        let degrees = Int((abs(axLateral) * 180 / .pi).rounded())
+        parts.append(degrees == 0 ? app.t(.aimStraight) : app.t(.aimOffset, app.t(axLateral < 0 ? .left : .right), degrees))
+        if let jack = controller.world.liveJack {
+            parts.append(app.t(.axJack, String(format: "%.1f", jack.ground.distance(to: controller.circle))))
+            if let (b, gap) = controller.distances().first, let team = b.kind.team {
+                parts.append(app.t(.axBoule, controller.name(team), "\(Int((gap * 100).rounded()))"))
+            }
+        }
+        return parts.joined(separator: ". ")
     }
 
     // MARK: HUD
@@ -342,7 +358,7 @@ struct Scoreboard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     if holds {
-                        Text(app.t(.matchPoint) == "" ? "" : "●")
+                        Text("●")
                             .font(.system(size: 8))
                             .foregroundStyle(Palette.amber)
                             .accessibilityLabel(app.t(.holdsPoint, controller.name(team)))

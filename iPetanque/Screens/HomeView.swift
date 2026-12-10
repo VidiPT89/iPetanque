@@ -199,7 +199,7 @@ struct HomeView: View {
                         .font(.system(.headline, design: .rounded).weight(.bold))
                         .foregroundStyle(Palette.text)
                     if let s = app.savedMatch {
-                        Text("\(app.t(s.config.terrain.nameKey)) · \(s.rules.score[0]) – \(s.rules.score[1])")
+                        Text(continueDetail(s))
                             .font(.system(.caption, design: .rounded).weight(.semibold))
                             .foregroundStyle(Palette.secondaryText)
                     }
@@ -212,6 +212,21 @@ struct HomeView: View {
         }
         .buttonStyle(PressableStyle())
         .accessibilityIdentifier("continueMatch")
+    }
+
+    /// What the saved game is: the score of a match, or where a lesson, workshop or daily play stands.
+    private func continueDetail(_ s: MatchSnapshot) -> String {
+        let next = (s.training?.throwIndex ?? 0) + 1
+        switch s.config.mode {
+        case let .lesson(l):
+            return "\(app.t(.academy)) · \(app.t(l.style.nameKey)) · \(app.t(.throwOf, next, Lesson.attempts))"
+        case let .training(w):
+            return "\(app.t(.training)) · \(app.t(w.nameKey)) · \(app.t(.throwOf, next, w.throwsPerRound))"
+        case .daily:
+            return "\(app.t(.daily)) · \(app.t(s.config.terrain.nameKey))"
+        default:
+            return "\(app.t(s.config.terrain.nameKey)) · \(s.rules.score[0]) – \(s.rules.score[1])"
+        }
     }
 
     private var modes: some View {
@@ -251,13 +266,9 @@ struct HomeView: View {
             }
             ModeCard(title: app.t(.academy), note: app.t(.academyNote), id: "mode.academy", wide: true,
                      badge: app.progress.academyStars > 0 ? "★ \(app.progress.academyStars) / \(Lesson.allCases.count * 3)" : nil) {
-                HStack(spacing: 2) {
-                    ForEach(ThrowStyle.allCases) { s in
-                        StyleGlyph(style: s)
-                            .stroke(Palette.orange, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                            .frame(width: 13, height: 12)
-                    }
-                }
+                Image(systemName: "graduationcap.fill")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(Palette.accentText)
             } action: { app.path.append(.academy) }
             .cascade(8, shown: shown)
             ModeCard(title: app.t(.tournament), note: app.t(.tournamentNote), id: "mode.tournament", wide: true,

@@ -13,7 +13,6 @@ struct Vec2: Codable, Equatable, Hashable, Sendable {
     static let zero = Vec2(0, 0)
 
     var length: Double { (x * x + y * y).squareRoot() }
-    var lengthSquared: Double { x * x + y * y }
 
     var normalized: Vec2 {
         let l = length
@@ -88,8 +87,6 @@ struct Vec3: Codable, Equatable, Hashable, Sendable {
 }
 
 func clamp<T: Comparable>(_ v: T, _ lo: T, _ hi: T) -> T { min(max(v, lo), hi) }
-
-func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }
 
 func smoothstep(_ x: Double) -> Double {
     let c = clamp(x, 0, 1)

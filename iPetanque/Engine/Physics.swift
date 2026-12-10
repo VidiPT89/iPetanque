@@ -108,11 +108,6 @@ struct World: Codable, Equatable, Sendable {
     var isSettled: Bool { bodies.allSatisfy { !$0.alive || $0.resting } }
 
     /// Distance on the ground between a boule's centre and the jack's centre.
-    func distanceToJack(_ b: Body) -> Double? {
-        guard let j = liveJack else { return nil }
-        return b.ground.distance(to: j.ground)
-    }
-
     // MARK: Setup
 
     /// Puts a body on the ground, at rest (for situations and training).

@@ -25,7 +25,6 @@ final class GameScene: SKScene {
 
     // Nodes.
     private let groundNode = SKSpriteNode(color: .black, size: CGSize(width: 10, height: 10))
-    private var groundShader: SKShader!
     private var uCam: SKUniform!
     private var uRight: SKUniform!
     private var uUp: SKUniform!
@@ -92,14 +91,6 @@ final class GameScene: SKScene {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    /// Replaces the ground picture, for a new match on the same terrain.
-    func updateField(_ field: TerrainField) {
-        let tex = SKTexture(image: TerrainArt.ground(field))
-        tex.usesMipmaps = true
-        tex.filteringMode = .linear
-        groundShader.uniformNamed("u_ground")?.textureValue = tex
-    }
-
     private func buildGround(field: TerrainField) {
         let tex = SKTexture(image: TerrainArt.ground(field))
         tex.usesMipmaps = true
@@ -126,7 +117,6 @@ final class GameScene: SKScene {
             SKUniform(name: "u_area", vectorFloat4: SIMD4(Float(TerrainArt.groundMinX), Float(TerrainArt.groundMinY),
                                                           Float(TerrainArt.groundWidth), Float(TerrainArt.groundLength))),
         ]
-        groundShader = shader
         groundNode.shader = shader
         groundNode.anchorPoint = .zero
         groundNode.zPosition = 0

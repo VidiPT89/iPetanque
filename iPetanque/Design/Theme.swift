@@ -4,8 +4,6 @@ import UIKit
 /// iVidi.dev identity: burnt orange, amber and near-black. In light mode, whitewash and warm sand.
 enum Palette {
     static let ink = Color(hex: 0x0A0A0F)
-    static let panel = Color(hex: 0x0D0D18)
-    static let panel2 = Color(hex: 0x12121F)
     static let orange = Color(hex: 0xF99C00)
     static let amber = Color(hex: 0xFCBB00)
     static let orangeDeep = Color(hex: 0xDD7400)
@@ -206,6 +204,7 @@ struct CardBackground: ViewModifier {
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(Palette.surfaceStroke, lineWidth: 1)
+                    .allowsHitTesting(false)
             )
     }
 }

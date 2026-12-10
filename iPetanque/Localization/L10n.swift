@@ -10,9 +10,9 @@ enum L10n {
 
     enum Key: String, CaseIterable, Sendable {
         // Navigation
-        case play, continueMatch, modes, match, twoPlayers, training, daily, tournament
+        case play, continueMatch, match, twoPlayers, training, daily, tournament
         case collection, records, rules, settings, close, start, again, home, pause, resume, leave
-        case measure, skip, next, cancel, tagline, terrain, level, format, opponent, players
+        case measure, skip, cancel, tagline, terrain, level, format, opponent
 
         // Formats, levels, terrains
         case singles, doubles, triples, singlesNote, doublesNote, triplesNote
@@ -26,11 +26,10 @@ enum L10n {
 
         // Match
         case you, player1, player2, teammate, yourTurn, turnOf, throwJack, throwJackOf, pullHint
-        case thinking, holdsPoint, noPoint, endNumber, toss, tossStarts, jackInvalid, jackPlaced
+        case thinking, holdsPoint, endNumber, toss, tossStarts, jackInvalid, jackPlaced
         case jackDeadVoid, jackDeadPoints, voidEnd, endScores, deadBoule, passDevice, passReady
         case victory, defeat, winnerIs, fanny, fannyNote, endsPlayed, biggestEnd, carreaux
-        case newSet, boulesLeft, centimetres, measureTitle, closest, toPlay, matchPoint, score
-        case resumeTitle, resumeNote, discard
+        case newSet, boulesLeft, centimetres, measureTitle, closest, score
 
         // Modes
         case matchNote, twoPlayersNote, trainingNote, dailyNote, tournamentNote
@@ -81,6 +80,7 @@ enum L10n {
         case rollHow, halfLobHow, highLobHow, shotHow, rollExercise, halfLobExercise, highLobExercise, shotExercise
         case verdictClose, verdictShort, verdictLong, verdictLeft, verdictRight, verdictDead
         case verdictHitGuard, verdictMissed, verdictRafle, verdictOnTheFly, verdictCarreau
+        case aimStraight, aimOffset, learnInAcademy, recAcademy
     }
 
     static func text(_ key: Key, _ lang: Language) -> String {
@@ -91,7 +91,6 @@ enum L10n {
     static let pt: [Key: String] = [
         .play: "Jogar",
         .continueMatch: "Continuar partida",
-        .modes: "Modos",
         .match: "Partida",
         .twoPlayers: "Dois jogadores",
         .training: "Treino",
@@ -123,14 +122,12 @@ enum L10n {
         .pauseRulesOneEnd: "Uma só mão. Joga quem não tem o ponto. Cada bola mais perto do que a melhor do adversário vale um ponto.",
         .measure: "Medir",
         .skip: "Saltar",
-        .next: "Seguinte",
         .cancel: "Cancelar",
         .tagline: "Bolas de aço, um bolim de madeira e o pó do largo.",
         .terrain: "Terreno",
         .level: "Nível",
         .format: "Formato",
         .opponent: "Adversário",
-        .players: "Jogadores",
 
         .singles: "Individual",
         .doubles: "Duplas",
@@ -176,7 +173,6 @@ enum L10n {
         .pullHint: "Toca, puxa para trás e larga",
         .thinking: "%@ está a pensar",
         .holdsPoint: "%@ tem o ponto",
-        .noPoint: "Ninguém tem o ponto",
         .endNumber: "Mão %d",
         .toss: "Sorteio",
         .tossStarts: "Começa: %@",
@@ -202,12 +198,7 @@ enum L10n {
         .centimetres: "%@ cm",
         .measureTitle: "Vista de cima",
         .closest: "Mais perto",
-        .toPlay: "Por jogar",
-        .matchPoint: "Ponto de partida",
         .score: "Resultado",
-        .resumeTitle: "Partida a meio",
-        .resumeNote: "Tens uma partida por acabar.",
-        .discard: "Descartar",
 
         .matchNote: "Contra o adversário, no formato e terreno que quiseres.",
         .twoPlayersNote: "No mesmo dispositivo, à vez.",
@@ -380,12 +371,15 @@ enum L10n {
         .verdictRafle: "À rafa: tocou no chão antes de bater · +1",
         .verdictOnTheFly: "Ao ferro! Bateste sem tocar no chão · +2",
         .verdictCarreau: "Carreau! A tua ficou no lugar dela · +3",
+        .aimStraight: "Pontaria ao centro",
+        .aimOffset: "Pontaria: %@, %d graus",
+        .learnInAcademy: "Aprender na Academia",
+        .recAcademy: "Estrelas da academia",
     ]
 
     static let en: [Key: String] = [
         .play: "Play",
         .continueMatch: "Continue match",
-        .modes: "Modes",
         .match: "Match",
         .twoPlayers: "Two players",
         .training: "Training",
@@ -417,14 +411,12 @@ enum L10n {
         .pauseRulesOneEnd: "A single end. The side without the point plays. Each boule closer than the rival's best is a point.",
         .measure: "Measure",
         .skip: "Skip",
-        .next: "Next",
         .cancel: "Cancel",
         .tagline: "Steel boules, a wooden jack and the dust of the village square.",
         .terrain: "Terrain",
         .level: "Level",
         .format: "Format",
         .opponent: "Opponent",
-        .players: "Players",
 
         .singles: "Singles",
         .doubles: "Doubles",
@@ -470,7 +462,6 @@ enum L10n {
         .pullHint: "Touch, pull back and release",
         .thinking: "%@ is thinking",
         .holdsPoint: "%@ holds the point",
-        .noPoint: "Nobody holds the point",
         .endNumber: "End %d",
         .toss: "Toss",
         .tossStarts: "%@ starts",
@@ -496,12 +487,7 @@ enum L10n {
         .centimetres: "%@ cm",
         .measureTitle: "View from above",
         .closest: "Closest",
-        .toPlay: "To play",
-        .matchPoint: "Match point",
         .score: "Score",
-        .resumeTitle: "Match in progress",
-        .resumeNote: "You have a match to finish.",
-        .discard: "Discard",
 
         .matchNote: "Against the rival, in the format and terrain you like.",
         .twoPlayersNote: "On the same device, taking turns.",
@@ -674,5 +660,9 @@ enum L10n {
         .verdictRafle: "A rafle: it touched the ground before striking · +1",
         .verdictOnTheFly: "On the fly! Struck without touching the ground · +2",
         .verdictCarreau: "Carreau! Yours took its place · +3",
+        .aimStraight: "Aim straight",
+        .aimOffset: "Aim: %@, %d degrees",
+        .learnInAcademy: "Learn in the Academy",
+        .recAcademy: "Academy stars",
     ]
 }

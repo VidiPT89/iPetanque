@@ -6,7 +6,6 @@ enum Piste {
     static let length = 15.0
     static let back = -1.0
     static let circleY = 1.0
-    static let circleRadius = 0.25
     /// The jack must land between these distances from the circle.
     static let jackMin = 6.0
     static let jackMax = 10.0

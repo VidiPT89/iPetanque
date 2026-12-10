@@ -100,6 +100,16 @@ final class iPetanqueUITests: XCTestCase {
         XCTAssertTrue(board.label.contains("2 of 5"), board.label)
     }
 
+    /// The link sits just above a terrain postcard, whose wide backdrop used to take its touches.
+    func testTheRulesLeadToTheAcademy() {
+        let app = launch(["-route", "rules"])
+        let link = app.buttons["rules.academy"]
+        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        for _ in 0..<6 where !link.isHittable { app.scrollViews.firstMatch.swipeUp(velocity: .slow) }
+        link.tap()
+        XCTAssertTrue(app.buttons["lesson.highLob"].waitForExistence(timeout: 3))
+    }
+
     func testLanguageAndAppearanceSwitch() {
         let app = launch()
         app.buttons["settingsGear"].tap()

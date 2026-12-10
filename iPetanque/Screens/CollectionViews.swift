@@ -119,6 +119,7 @@ struct RecordsView: View {
             ("calendar", app.t(.recDailyWins), r.dailyWins),
             ("flame.fill", app.t(.recBestStreak), r.bestDayStreak),
             ("rosette", app.t(.recCups), r.cups),
+            ("graduationcap.fill", app.t(.recAcademy), app.progress.academyStars),
         ]
         ScrollView {
             VStack(spacing: 14) {
@@ -149,7 +150,7 @@ struct RecordsView: View {
                             Text(row.1)
                                 .font(.system(.caption, design: .rounded).weight(.semibold))
                                 .foregroundStyle(Palette.secondaryText)
-                                .lineLimit(2)
+                                .lineLimit(2, reservesSpace: true)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .card(padding: 14, radius: 20)
@@ -202,12 +203,19 @@ struct RulesView: View {
                 SectionTitle(text: app.t(.throwsTitle))
                     .padding(.top, 8)
                     .cascade(6, shown: shown)
-                Text(app.t(.throwsBody))
-                    .font(.system(.body, design: .rounded))
-                    .foregroundStyle(Palette.text)
-                    .lineSpacing(4)
-                    .card()
-                    .cascade(7, shown: shown)
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(app.t(.throwsBody))
+                        .font(.system(.body, design: .rounded))
+                        .foregroundStyle(Palette.text)
+                        .lineSpacing(4)
+                    NavigationLink(value: Route.academy) {
+                        Label(app.t(.learnInAcademy), systemImage: "graduationcap.fill")
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityIdentifier("rules.academy")
+                }
+                .card()
+                .cascade(7, shown: shown)
                 SectionTitle(text: app.t(.historyTitle))
                     .padding(.top, 8)
                     .cascade(8, shown: shown)

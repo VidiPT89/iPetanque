@@ -871,6 +871,7 @@ struct TerrainPostcard: View {
                     .aspectRatio(contentMode: .fill)
                     .frame(width: w * 2.6, height: w * 2.6 / 4)
                     .position(x: w / 2 + parallax * 0.35, y: horizon - w * 2.6 / 8)
+                    .allowsHitTesting(false)
                 // The ground in perspective.
                 Path { p in
                     p.move(to: CGPoint(x: 0, y: horizon))
@@ -899,6 +900,9 @@ struct TerrainPostcard: View {
             }
             .clipped()
         }
+        // The backdrop is drawn wider and higher than the card. Clipping hides it, but it would
+        // still take touches meant for the views around the card, so touches stop at its edges.
+        .contentShape(Rectangle())
         .accessibilityHidden(true)
     }
 }
