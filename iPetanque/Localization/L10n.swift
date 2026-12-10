@@ -69,6 +69,10 @@ enum L10n {
 
         // Accessibility
         case throwAction, aimLeft, aimRight, power, powerValue, axTerrain, axBoule, axJack
+
+        // Length, pause and origin
+        case length, oneEnd, oneEndNote, origin, restart, restartConfirm, abandon, abandonConfirm
+        case progressLost, privacyPolicy, recLosses, pauseRulesMatch, pauseRulesOneEnd
     }
 
     static func text(_ key: Key, _ lang: Language) -> String {
@@ -95,7 +99,20 @@ enum L10n {
         .home: "Início",
         .pause: "Pausa",
         .resume: "Continuar",
-        .leave: "Sair",
+        .leave: "Guardar e sair",
+        .length: "Duração",
+        .oneEnd: "Uma mão",
+        .oneEndNote: "Uma só mão. Quem fizer pontos ganha; mão nula joga-se outra vez.",
+        .origin: "A petanca nasceu no sul de França. Os franceses trouxeram-na para o Algarve, e o cascalho ficou a ser casa dela.",
+        .restart: "Recomeçar",
+        .restartConfirm: "Recomeçar a partida?",
+        .abandon: "Abandonar",
+        .abandonConfirm: "Abandonar a partida?",
+        .progressLost: "Esta partida fica por aqui e não conta para os recordes.",
+        .privacyPolicy: "Política de privacidade",
+        .recLosses: "Derrotas",
+        .pauseRulesMatch: "Joga quem não tem o ponto. Cada bola mais perto do que a melhor do adversário vale um ponto. Ganha quem chegar aos %d.",
+        .pauseRulesOneEnd: "Uma só mão. Joga quem não tem o ponto. Cada bola mais perto do que a melhor do adversário vale um ponto.",
         .measure: "Medir",
         .skip: "Saltar",
         .next: "Seguinte",
@@ -337,7 +354,20 @@ enum L10n {
         .home: "Home",
         .pause: "Pause",
         .resume: "Resume",
-        .leave: "Leave",
+        .leave: "Save and leave",
+        .length: "Length",
+        .oneEnd: "One end",
+        .oneEndNote: "A single end. Whoever scores wins; a void end is played again.",
+        .origin: "Pétanque was born in the south of France. The French brought it to the Algarve, and the warm gravel became its home.",
+        .restart: "Restart",
+        .restartConfirm: "Restart the match?",
+        .abandon: "Abandon",
+        .abandonConfirm: "Abandon the match?",
+        .progressLost: "This match ends here and does not count towards your records.",
+        .privacyPolicy: "Privacy policy",
+        .recLosses: "Losses",
+        .pauseRulesMatch: "The side without the point plays. Each boule closer than the rival's best is a point. First to %d wins.",
+        .pauseRulesOneEnd: "A single end. The side without the point plays. Each boule closer than the rival's best is a point.",
         .measure: "Measure",
         .skip: "Skip",
         .next: "Next",

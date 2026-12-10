@@ -298,7 +298,7 @@ struct Scoreboard: View {
                 Text(app.t(.endNumber, controller.rules.endNumber))
                     .font(Typo.caption)
                     .foregroundStyle(Palette.amber)
-                Text("\(app.t(.matchTo)) \(controller.rules.target)")
+                Text(controller.rules.target == 1 ? app.t(.oneEnd) : "\(app.t(.matchTo)) \(controller.rules.target)")
                     .font(.system(.caption2, design: .rounded).weight(.semibold))
                     .foregroundStyle(.white.opacity(0.6))
             }
@@ -567,26 +567,48 @@ struct PassDeviceView: View {
 struct PauseView: View {
     let controller: MatchController
     @Environment(AppModel.self) private var app
+    @State private var confirm: Confirm?
+
+    private enum Confirm: Identifiable {
+        case restart, abandon
+        var id: Self { self }
+    }
+
+    /// What the mode is about, in a line or two.
+    private var rulesText: String {
+        switch controller.config.mode {
+        case let .training(w): return app.t(w.noteKey)
+        case .daily:
+            guard let d = controller.daily else { return app.t(.dailyNote) }
+            return "\(app.t(app.daily.objective == .scoreTwo ? .scoreTwo : .takePoint)) · \(app.t(.boulesLeft, d.remaining))"
+        default:
+            return controller.rules.target == 1 ? app.t(.pauseRulesOneEnd) : app.t(.pauseRulesMatch, controller.rules.target)
+        }
+    }
 
     var body: some View {
         ZStack {
             Color.black.opacity(0.5).ignoresSafeArea()
-            VStack(spacing: 14) {
+            VStack(spacing: 12) {
                 Text(app.t(.pause))
                     .font(Typo.title(30))
                     .foregroundStyle(Palette.text)
-                Text("\(controller.displayScore[0]) – \(controller.displayScore[1])")
-                    .font(Typo.number(22))
+                if controller.config.mode.isMatch {
+                    Text("\(controller.displayScore[0]) – \(controller.displayScore[1])")
+                        .font(Typo.number(22))
+                        .foregroundStyle(Palette.secondaryText)
+                }
+                Text(rulesText)
+                    .font(.system(.footnote, design: .rounded))
                     .foregroundStyle(Palette.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 4)
                 Button(app.t(.resume)) {
                     controller.paused = false
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("resume")
-                Button(app.t(.settings)) {
-                    app.showSettings = true
-                }
-                .buttonStyle(SecondaryButtonStyle())
                 Button(app.t(.leave)) {
                     controller.save()
                     controller.stop()
@@ -594,13 +616,43 @@ struct PauseView: View {
                 }
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("leave")
+                HStack(spacing: 10) {
+                    Button(app.t(.restart)) { confirm = .restart }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .accessibilityIdentifier("restart")
+                    Button(app.t(.settings)) { app.showSettings = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
+                Button(app.t(.abandon)) { confirm = .abandon }
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .foregroundStyle(Palette.danger)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("abandon")
             }
             .padding(24)
-            .frame(maxWidth: 340)
+            .frame(maxWidth: 360)
             .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.surface))
             .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Palette.surfaceStroke, lineWidth: 1))
             .shadow(color: .black.opacity(0.4), radius: 30, y: 12)
             .padding(30)
+        }
+        .confirmationDialog(confirm == .restart ? app.t(.restartConfirm) : app.t(.abandonConfirm),
+                            isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
+                            titleVisibility: .visible, presenting: confirm) { which in
+            Button(which == .restart ? app.t(.restart) : app.t(.abandon), role: .destructive) {
+                controller.stop()
+                if which == .restart {
+                    var c = controller.config.again()
+                    if case .daily = c.mode { c.seed = controller.config.seed }
+                    app.start(c)
+                } else {
+                    app.clearSavedMatch()
+                    app.goHome()
+                }
+            }
+            Button(app.t(.cancel), role: .cancel) {}
+        } message: { _ in
+            Text(app.t(.progressLost))
         }
         .sheet(isPresented: Binding(get: { app.showSettings }, set: { app.showSettings = $0 })) {
             SettingsView()
@@ -804,7 +856,6 @@ struct ResultView: View {
         default:
             var c = controller.config.again()
             c.playerSet = app.progress.selected
-            if controller.config.mode.isMatch { c.target = app.settings.target }
             return c
         }
     }

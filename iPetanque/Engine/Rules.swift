@@ -221,8 +221,9 @@ struct MatchRules: Codable, Equatable, Sendable {
     var isOver: Bool { winner != nil }
 
     /// Winning 13 to 0 (or 7 to 0): a fanny.
+    /// Winning without the other side scoring, in a real match (not a single end).
     var isFanny: Bool {
-        guard let w = winner else { return false }
+        guard let w = winner, target >= 7 else { return false }
         return score[w.other.rawValue] == 0
     }
 }

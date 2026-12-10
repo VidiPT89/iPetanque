@@ -798,7 +798,8 @@ final class MatchController: SceneSource {
         var nextRound: Int?
         switch config.mode {
         case let .versus(level):
-            newSets = app.record(MatchSummary(kind: .match(level), won: winner == .a, endsWon: stats.endsWon,
+            // A single end is too short to count as beating the Champion.
+            newSets = app.record(MatchSummary(kind: .match(config.target >= 7 ? level : nil), won: winner == .a, endsWon: stats.endsWon,
                                               biggestEnd: stats.biggestEnd, carreaux: stats.carreaux, fanny: fanny && winner == .a))
         case let .tournament(round):
             newSets = app.record(MatchSummary(kind: .tournament(round: round), won: winner == .a, endsWon: stats.endsWon,

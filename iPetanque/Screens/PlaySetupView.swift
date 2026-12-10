@@ -7,6 +7,7 @@ struct PlaySetupView: View {
     @State private var format: MatchFormat = .singles
     @State private var terrain: TerrainKind = .square
     @State private var level: RivalLevel = .beginner
+    @State private var target = 13
     @State private var shown = false
 
     var body: some View {
@@ -74,6 +75,18 @@ struct PlaySetupView: View {
                 }
                 .cascade(1, shown: shown)
 
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionTitle(text: app.t(.length))
+                    OrangeSegmented(options: [(13, app.t(.points13)), (7, app.t(.points7)), (1, app.t(.oneEnd))],
+                                    selection: $target, identifier: "length")
+                    Text(target == 1 ? app.t(.oneEndNote) : app.t(.pauseRulesMatch, target))
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(Palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 4)
+                }
+                .cascade(2, shown: shown)
+
                 if !twoPlayers {
                     VStack(spacing: 10) {
                         SectionTitle(text: app.t(.opponent))
@@ -94,11 +107,11 @@ struct PlaySetupView: View {
                             }
                         }
                     }
-                    .cascade(2, shown: shown)
+                    .cascade(3, shown: shown)
                 }
 
                 Button {
-                    app.startMatch(format: format, terrain: terrain, level: twoPlayers ? nil : level, twoPlayers: twoPlayers)
+                    app.startMatch(format: format, terrain: terrain, level: twoPlayers ? nil : level, twoPlayers: twoPlayers, target: target)
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "play.fill")
@@ -107,10 +120,7 @@ struct PlaySetupView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle(tall: true))
                 .accessibilityIdentifier("startMatch")
-                .cascade(3, shown: shown)
-                Text("\(app.t(.matchTo)) \(app.settings.target)")
-                    .font(Typo.caption)
-                    .foregroundStyle(Palette.faintText)
+                .cascade(4, shown: shown)
             }
             .padding(20)
             .frame(maxWidth: 620)
@@ -123,6 +133,7 @@ struct PlaySetupView: View {
             format = app.progress.format
             terrain = app.progress.terrain
             level = app.progress.level
+            target = app.settings.target
             shown = true
         }
     }

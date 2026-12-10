@@ -142,6 +142,17 @@ final class RulesTests: XCTestCase {
         XCTAssertTrue(quick.isFanny)
     }
 
+    func testOneEndIsDecidedByTheFirstPointsAndAVoidEndIsReplayed() {
+        var r = MatchRules(format: .singles, target: 1, firstJack: .a)
+        r.finishEnd(.void, jackAt: nil)
+        XCTAssertNil(r.winner, "a void end is played again")
+        XCTAssertEqual(r.end.jackThrower, .a)
+        r.finishEnd(.points(.b, 2), jackAt: Vec2(0, 8))
+        XCTAssertEqual(r.winner, .b)
+        XCTAssertEqual(r.score, [0, 2])
+        XCTAssertFalse(r.isFanny, "a single end is never a fanny")
+    }
+
     func testPlayerOrderInTriples() {
         var r = rules(.triples)
         XCTAssertEqual(r.playerIndex(.a), 0)

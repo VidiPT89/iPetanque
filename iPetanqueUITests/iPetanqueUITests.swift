@@ -51,6 +51,20 @@ final class iPetanqueUITests: XCTestCase {
         XCTAssertTrue(app.buttons["continueMatch"].waitForExistence(timeout: 3), "A match left half-way can be continued")
     }
 
+    func testAbandoningFromThePauseLeavesNothingToContinue() {
+        let app = launch()
+        app.buttons["play"].tap()
+        let pause = app.buttons["pause"]
+        XCTAssertTrue(pause.waitForExistence(timeout: 10))
+        pause.tap()
+        app.buttons["abandon"].tap()
+        let confirm = app.sheets.buttons["Abandon"].exists ? app.sheets.buttons["Abandon"] : app.buttons.matching(identifier: "Abandon").firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+        XCTAssertTrue(app.buttons["play"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["continueMatch"].exists)
+    }
+
     func testARealPullAndReleaseThrows() {
         let app = launch()
         startMatchAndWaitForTurn(app)

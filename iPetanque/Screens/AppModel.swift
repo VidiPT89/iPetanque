@@ -188,13 +188,13 @@ final class AppModel {
                           target: settings.target, playerSet: progress.selected, seed: newSeed()))
     }
 
-    func startMatch(format: MatchFormat, terrain: TerrainKind, level: RivalLevel?, twoPlayers: Bool) {
+    func startMatch(format: MatchFormat, terrain: TerrainKind, level: RivalLevel?, twoPlayers: Bool, target: Int? = nil) {
         progress.format = format
         progress.terrain = terrain
         if let level { progress.level = level }
         saveProgress()
         start(MatchConfig(mode: twoPlayers ? .twoPlayers : .versus(level ?? .club), format: format, terrain: terrain,
-                          target: settings.target, playerSet: progress.selected, seed: newSeed()))
+                          target: target ?? settings.target, playerSet: progress.selected, seed: newSeed()))
     }
 
     func startTraining(_ w: Workshop) {
