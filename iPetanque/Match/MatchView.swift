@@ -122,9 +122,14 @@ struct MatchView: View {
                             .modifier(Breathing(active: !reduceMotion))
                             .transition(.opacity)
                     }
-                    StylePicker(selection: Binding(get: { controller.style }, set: { controller.style = $0 }),
-                                jack: controller.aimingJack)
-                        .frame(maxWidth: 480)
+                    if let lesson = controller.config.mode.lesson {
+                        LessonChip(lesson: lesson)
+                            .frame(maxWidth: 480)
+                    } else {
+                        StylePicker(selection: Binding(get: { controller.style }, set: { controller.style = $0 }),
+                                    jack: controller.aimingJack)
+                            .frame(maxWidth: 480)
+                    }
                 }
                 .padding(.horizontal, 14)
                 .padding(.bottom, max(bottom, 14) + 6)
@@ -292,6 +297,12 @@ struct Scoreboard: View {
                 Text(app.t(w.nameKey)).font(Typo.caption).foregroundStyle(Palette.amber)
                 Text(app.t(.throwOf, min(t.throwIndex + 1, w.throwsPerRound), w.throwsPerRound))
                     .font(.system(.caption2, design: .rounded).weight(.bold)).foregroundStyle(.white.opacity(0.75))
+                    .lineLimit(1).fixedSize()
+            } else if let t = controller.training, let lesson = controller.config.mode.lesson {
+                Text(app.t(lesson.style.nameKey)).font(Typo.caption).foregroundStyle(Palette.amber)
+                Text(app.t(.throwOf, min(t.throwIndex + 1, Lesson.attempts), Lesson.attempts))
+                    .font(.system(.caption2, design: .rounded).weight(.bold)).foregroundStyle(.white.opacity(0.75))
+                    .lineLimit(1).fixedSize()
             } else if case .daily = controller.config.mode {
                 Text(app.t(.daily)).font(Typo.caption).foregroundStyle(Palette.amber)
             } else {
@@ -306,7 +317,17 @@ struct Scoreboard: View {
         .frame(minWidth: 70)
     }
 
+    @ViewBuilder
     private func side(_ team: Team) -> some View {
+        if team == .b, isSolo, controller.daily == nil {
+            // Training and lessons: nobody on the other side.
+            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+        } else {
+            sideContent(team)
+        }
+    }
+
+    private func sideContent(_ team: Team) -> some View {
         let set = team == .a ? controller.playerSet : controller.rivalSet
         let active = controller.turnTeam == team
         let holds = controller.holder == team
@@ -363,6 +384,40 @@ struct Scoreboard: View {
 }
 
 /// Roll, Half lob, High lob, Shot.
+/// In a lesson the throw is fixed: a chip with its name and the one thing to remember.
+struct LessonChip: View {
+    let lesson: Lesson
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        HStack(spacing: 10) {
+            StyleGlyph(style: lesson.style)
+                .stroke(Palette.amber, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                .frame(width: 30, height: 16)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(app.t(lesson.style.nameKey))
+                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                    .foregroundStyle(.white)
+                Text(app.t(lesson.cueKey))
+                    .font(.system(.caption, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "lock.fill")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(.white.opacity(0.5))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.ultraThinMaterial).environment(\.colorScheme, .dark))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.orange.opacity(0.6), lineWidth: 1))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("lessonChip")
+    }
+}
+
 struct StylePicker: View {
     @Binding var selection: ThrowStyle
     var jack: Bool
@@ -578,6 +633,7 @@ struct PauseView: View {
     private var rulesText: String {
         switch controller.config.mode {
         case let .training(w): return app.t(w.noteKey)
+        case let .lesson(l): return app.t(l.exerciseKey)
         case .daily:
             guard let d = controller.daily else { return app.t(.dailyNote) }
             return "\(app.t(app.daily.objective == .scoreTwo ? .scoreTwo : .takePoint)) · \(app.t(.boulesLeft, d.remaining))"
@@ -814,6 +870,17 @@ struct ResultView: View {
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .accessibilityIdentifier("nextRound")
+                    } else if let lesson = result.nextLesson {
+                        Button(app.t(.nextLesson)) {
+                            app.startLesson(lesson)
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .accessibilityIdentifier("nextLesson")
+                        Button(app.t(.again)) {
+                            app.start(again())
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .accessibilityIdentifier("again")
                     } else {
                         Button(app.t(.again)) {
                             app.start(again())

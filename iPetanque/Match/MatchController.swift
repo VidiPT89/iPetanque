@@ -8,12 +8,18 @@ enum MatchMode: Codable, Equatable, Hashable {
     case tournament(Int)
     case training(Workshop)
     case daily(String)
+    case lesson(Lesson)
 
     var isMatch: Bool {
         switch self {
         case .versus, .twoPlayers, .tournament: return true
-        case .training, .daily: return false
+        case .training, .daily, .lesson: return false
         }
+    }
+
+    var lesson: Lesson? {
+        if case let .lesson(l) = self { return l }
+        return nil
     }
 }
 
@@ -82,6 +88,7 @@ struct MatchResult: Equatable {
     var stars: Int?
     var newSets: [BouleSet]
     var nextRound: Int?
+    var nextLesson: Lesson?
 
     static func == (a: MatchResult, b: MatchResult) -> Bool {
         a.title == b.title && a.subtitle == b.subtitle && a.won == b.won && a.score == b.score && a.newSets == b.newSets
@@ -168,6 +175,9 @@ final class MatchController: SceneSource {
         case let .training(w):
             dailyPlay = nil
             field = TerrainField(kind: w.terrain, seed: config.seed)
+        case let .lesson(l):
+            dailyPlay = nil
+            field = TerrainField(kind: l.terrain, seed: config.seed)
         default:
             dailyPlay = nil
             field = TerrainField(kind: config.terrain, seed: config.seed)
@@ -180,6 +190,11 @@ final class MatchController: SceneSource {
             r.markJackPlaced()
             training = TrainingState()
             style = workshop.suggestedStyle
+        case let .lesson(lesson):
+            w = lesson.makeWorld(attempt: 0, seed: config.seed)
+            r.markJackPlaced()
+            training = TrainingState()
+            style = lesson.style
         case .daily:
             if let play = dailyPlay {
                 w = play.makeWorld()
@@ -239,7 +254,9 @@ final class MatchController: SceneSource {
             return team == .a ? app.t(.you) : RivalPersona.forLevel(level).name
         case let .tournament(round):
             return team == .a ? app.t(.you) : Tournament.rounds[round].rival.name
-        case .training, .daily:
+        case .daily:
+            return team == .a ? app.t(.you) : app.t(.opponent)
+        case .training, .lesson:
             return app.t(.you)
         }
     }
@@ -269,12 +286,14 @@ final class MatchController: SceneSource {
     func remaining(_ team: Team) -> Int {
         if let daily { return team == .a ? daily.remaining : 0 }
         if let training, case let .training(w) = config.mode { return team == .a ? w.throwsPerRound - training.throwIndex : 0 }
+        if let training, config.mode.lesson != nil { return team == .a ? Lesson.attempts - training.throwIndex : 0 }
         return rules.remaining(team)
     }
 
     var totalBoules: Int {
         if let play = dailyPlay { return play.inHand }
         if case let .training(w) = config.mode { return w.throwsPerRound }
+        if config.mode.lesson != nil { return Lesson.attempts }
         return rules.format.boulesPerTeam
     }
 
@@ -305,14 +324,19 @@ final class MatchController: SceneSource {
     }
 
     var rings: GroundRings? {
-        guard case .training(.pointing) = config.mode, let jack = world.liveJack else { return nil }
+        let pointing: Bool
+        switch config.mode {
+        case .training(.pointing), .lesson(.roll), .lesson(.halfLob), .lesson(.highLob): pointing = true
+        default: pointing = false
+        }
+        guard pointing, let jack = world.liveJack else { return nil }
         let base = Material.jackRadius + Material.bouleRadius
         return GroundRings(center: jack.ground, radii: [base + 0.05, base + 0.15, base + 0.30])
     }
 
     var targetID: Int? {
         switch config.mode {
-        case .training(.shooting), .training(.carreau):
+        case .training(.shooting), .training(.carreau), .lesson(.shot):
             return world.bodies.first { $0.kind == .boule(.b) }?.id
         default:
             return nil
@@ -524,7 +548,7 @@ final class MatchController: SceneSource {
         guard !Task.isCancelled else { return }
         updateHolder()
         switch config.mode {
-        case .training, .daily:
+        case .training, .daily, .lesson:
             if remaining(.a) > 0 {
                 await beginTurn(.a, jack: false)
             } else {
@@ -557,6 +581,7 @@ final class MatchController: SceneSource {
             lastHumanTeam = team
             phase = .aiming(team, jack: jack)
             if jack && style == .shot { style = .halfLob }
+            if let lesson = config.mode.lesson { style = lesson.style }
             announceTurn(team)
         } else {
             phase = .aiming(team, jack: jack)
@@ -621,6 +646,8 @@ final class MatchController: SceneSource {
         switch config.mode {
         case let .training(workshop):
             await trainingThrowDone(workshop, carreau: carreau)
+        case let .lesson(lesson):
+            await lessonThrowDone(lesson, carreau: carreau)
         case .daily:
             if var d = daily {
                 d.remaining -= 1
@@ -763,6 +790,42 @@ final class MatchController: SceneSource {
         await nextTurn()
     }
 
+    private func lessonThrowDone(_ lesson: Lesson, carreau: Bool) async {
+        guard var t = training, let id = thrownID else { return }
+        let grade = lesson.grade(world: world, thrownID: id, attempt: t.throwIndex)
+        t.points += grade.points
+        if carreau { t.carreaux += 1 }
+        t.throwIndex += 1
+        training = t
+        if carreau { await sleep(1.6) }
+        if grade.points > 0 { SoundEngine.shared.play(.point) }
+        show(verdictText(grade), kind: grade.points >= 2 ? .good : grade.points == 1 ? .info : .bad, for: 2.4)
+        await sleep(2.3)
+        guard !Task.isCancelled else { return }
+        if t.throwIndex < Lesson.attempts {
+            world = lesson.makeWorld(attempt: t.throwIndex, seed: config.seed)
+            marks = []
+        }
+        await nextTurn()
+    }
+
+    /// What went right or wrong with an attempt, in a line.
+    func verdictText(_ g: LessonGrade) -> String {
+        switch g.verdict {
+        case let .close(cm): return app.t(.verdictClose, cm, g.points)
+        case let .short(cm): return app.t(.verdictShort, cm)
+        case let .long(cm): return app.t(.verdictLong, cm)
+        case let .left(cm): return app.t(.verdictLeft, cm)
+        case let .right(cm): return app.t(.verdictRight, cm)
+        case .dead: return app.t(.verdictDead)
+        case .hitGuard: return app.t(.verdictHitGuard)
+        case .missed: return app.t(.verdictMissed)
+        case .rafle: return app.t(.verdictRafle)
+        case .onTheFly: return app.t(.verdictOnTheFly)
+        case .carreau: return app.t(.verdictCarreau)
+        }
+    }
+
     private func finishSolo() async {
         phase = .finished
         app.clearSavedMatch()
@@ -775,6 +838,17 @@ final class MatchController: SceneSource {
                                  won: stars > 0, stats: [(app.t(.points), "\(t.points) / \(workshop.maxPoints)")],
                                  stars: stars, newSets: new)
             SoundEngine.shared.play(stars > 0 ? .win : .lose)
+        case let .lesson(lesson):
+            let t = training ?? TrainingState()
+            let new = app.recordLesson(lesson, points: t.points, carreaux: t.carreaux)
+            let stars = Lesson.stars(for: t.points)
+            let all = Lesson.allCases
+            let next = all.firstIndex(of: lesson).flatMap { $0 + 1 < all.count ? all[$0 + 1] : nil }
+            result = MatchResult(title: app.t(.lessonDone), subtitle: app.t(lesson.style.nameKey),
+                                 won: stars > 0, stats: [(app.t(.points), "\(t.points) / \(Lesson.maxPoints)")],
+                                 stars: stars, newSets: new, nextLesson: stars > 0 ? next : nil)
+            SoundEngine.shared.play(stars > 0 ? .win : .lose)
+            if stars == 3 { Haptics.shared.play(.success) }
         case let .daily(day):
             let ok = dailyPlay?.isAchieved(world) ?? false
             let new = app.recordDaily(day: day, achieved: ok, carreaux: stats.carreaux)

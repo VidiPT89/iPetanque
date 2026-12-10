@@ -249,13 +249,24 @@ struct HomeView: View {
                 } action: { app.path.append(.daily) }
                 .cascade(7, shown: shown)
             }
+            ModeCard(title: app.t(.academy), note: app.t(.academyNote), id: "mode.academy", wide: true,
+                     badge: app.progress.academyStars > 0 ? "★ \(app.progress.academyStars) / \(Lesson.allCases.count * 3)" : nil) {
+                HStack(spacing: 2) {
+                    ForEach(ThrowStyle.allCases) { s in
+                        StyleGlyph(style: s)
+                            .stroke(Palette.orange, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                            .frame(width: 13, height: 12)
+                    }
+                }
+            } action: { app.path.append(.academy) }
+            .cascade(8, shown: shown)
             ModeCard(title: app.t(.tournament), note: app.t(.tournamentNote), id: "mode.tournament", wide: true,
                      badge: app.progress.tournamentRound.map { app.t(.roundOf, $0 + 1, Tournament.rounds.count) }) {
                 Image(systemName: "trophy.fill")
                     .font(.system(size: 26, weight: .bold))
                     .foregroundStyle(LinearGradient(colors: [Palette.amber, Palette.orangeDeep], startPoint: .top, endPoint: .bottom))
             } action: { app.path.append(.tournament) }
-            .cascade(8, shown: shown)
+            .cascade(9, shown: shown)
         }
     }
 

@@ -12,6 +12,7 @@
 		0924916CE76CBD60284F29CC /* ShowcaseDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09B7D1BD2BA706D66DE2AB78 /* ShowcaseDriver.swift */; };
 		0DC144F0474FD863814E8307 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FAE5684911EF0012F5DBDDC /* Theme.swift */; };
 		19E6AFBEA2A64A1856742871 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFCE773098EEE67D20A0F622 /* SettingsView.swift */; };
+		1A103D3E770B99D882C6A63C /* AcademyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E883D4D7707973C946CDCA8 /* AcademyTests.swift */; };
 		23CE7DBFA9861093C477FD32 /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F11AAA715A32CE22C0A549A /* GameScene.swift */; };
 		2E0564E32ACA473982E11962 /* Training.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E62C1F5D6E46B5B16402A2D /* Training.swift */; };
 		2FBF00D900E3DC213D526175 /* Rival.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5227BAB9EAAD2B913F101630 /* Rival.swift */; };
@@ -19,6 +20,7 @@
 		380A653E259B7FB678EA6DF2 /* SceneSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A85EBE16389EB549E892BD /* SceneSource.swift */; };
 		3813DBE3BE4C5C6DE3A784D8 /* Rules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B5058ED19932A7BB14D7BA /* Rules.swift */; };
 		3840FEB2E58580696E14514C /* SoundEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0465CB86A3E7030E411D5E /* SoundEngine.swift */; };
+		3B42C48D774D945CBA9FB8F6 /* Academy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D66A122944E88B09637F26C /* Academy.swift */; };
 		3E3DDA944B6B27D32D6A9598 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E22123423A904DEAEECC742 /* Haptics.swift */; };
 		41A7EE36FA8862DE74F90EFE /* ParticleArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC916B1D70D3A672A937172 /* ParticleArt.swift */; };
 		4678A84C176C4A1EFA711CBF /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D8A9F2A20B706A3C6B8DBF /* HomeView.swift */; };
@@ -44,6 +46,7 @@
 		D086D2E6392DBB4AC4F39915 /* ModesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6666454D67CF5DD1CC5E9A99 /* ModesViews.swift */; };
 		D23602DEC63A867F1BD28AFC /* Terrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B003C4A5E82B962E65E3E07 /* Terrain.swift */; };
 		D465FB4F5C2BA7B84A3E9B04 /* Throw.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99DBAE9BA2176A68B39E10F0 /* Throw.swift */; };
+		D63D9E337D9BB67BD2DA494E /* AcademyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F5C2D65C7E0554AD3925D45 /* AcademyViews.swift */; };
 		E0CBB9F013DA09E71619A4C8 /* GroundShader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1530D9E6C7D3CEF612AE6DE6 /* GroundShader.swift */; };
 		E408175FC7E78E26E64B42C4 /* BouleArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E35C64F522F2E7980FB6402 /* BouleArt.swift */; };
 		E44BB03ACDB7F0D8579E6188 /* CollectionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39DE04AD3809E5CF0E2CC78C /* CollectionViews.swift */; };
@@ -99,7 +102,10 @@
 		57D8A9F2A20B706A3C6B8DBF /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		6666454D67CF5DD1CC5E9A99 /* ModesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModesViews.swift; sourceTree = "<group>"; };
 		6E35C64F522F2E7980FB6402 /* BouleArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BouleArt.swift; sourceTree = "<group>"; };
+		7E883D4D7707973C946CDCA8 /* AcademyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcademyTests.swift; sourceTree = "<group>"; };
+		8D66A122944E88B09637F26C /* Academy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Academy.swift; sourceTree = "<group>"; };
 		8E62C1F5D6E46B5B16402A2D /* Training.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Training.swift; sourceTree = "<group>"; };
+		8F5C2D65C7E0554AD3925D45 /* AcademyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcademyViews.swift; sourceTree = "<group>"; };
 		9974CEC0EEE1C43EB52FF28A /* Physics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Physics.swift; sourceTree = "<group>"; };
 		99DBAE9BA2176A68B39E10F0 /* Throw.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Throw.swift; sourceTree = "<group>"; };
 		9F11AAA715A32CE22C0A549A /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
@@ -142,6 +148,7 @@
 		31A858A4AAABFEDD058CA39D /* iPetanqueTests */ = {
 			isa = PBXGroup;
 			children = (
+				7E883D4D7707973C946CDCA8 /* AcademyTests.swift */,
 				3B61F5C119985E421906775A /* PhysicsTests.swift */,
 				21835592A4B1EA39826E30DC /* ProgressTests.swift */,
 				1D320000A53D85B2D9E9EECD /* RivalTests.swift */,
@@ -179,6 +186,7 @@
 		630DE6B54BA62F9157BA002A /* Engine */ = {
 			isa = PBXGroup;
 			children = (
+				8D66A122944E88B09637F26C /* Academy.swift */,
 				F0C7240FB5D80C69970C190A /* Daily.swift */,
 				9974CEC0EEE1C43EB52FF28A /* Physics.swift */,
 				5227BAB9EAAD2B913F101630 /* Rival.swift */,
@@ -237,6 +245,7 @@
 		BE013C5435111E05B586CE86 /* Screens */ = {
 			isa = PBXGroup;
 			children = (
+				8F5C2D65C7E0554AD3925D45 /* AcademyViews.swift */,
 				19EBC60ABCA74187FEC50007 /* AppModel.swift */,
 				39DE04AD3809E5CF0E2CC78C /* CollectionViews.swift */,
 				57D8A9F2A20B706A3C6B8DBF /* HomeView.swift */,
@@ -375,6 +384,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3B42C48D774D945CBA9FB8F6 /* Academy.swift in Sources */,
+				D63D9E337D9BB67BD2DA494E /* AcademyViews.swift in Sources */,
 				80996CABC6F4884A84FDECFF /* App.swift in Sources */,
 				73BA5184C658E8D0D9E5E89B /* AppModel.swift in Sources */,
 				E408175FC7E78E26E64B42C4 /* BouleArt.swift in Sources */,
@@ -417,6 +428,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1A103D3E770B99D882C6A63C /* AcademyTests.swift in Sources */,
 				490592DBF156584ADA089C29 /* PhysicsTests.swift in Sources */,
 				0909861B9620E8BA703F1ACA /* ProgressTests.swift in Sources */,
 				7AB83D5DCA35A94B3BB97CE5 /* RivalTests.swift in Sources */,

@@ -4,6 +4,8 @@ import Observation
 enum Route: Hashable {
     case setup(twoPlayers: Bool)
     case training
+    case academy
+    case lesson(Lesson)
     case daily
     case tournament
     case collection
@@ -69,6 +71,11 @@ final class AppModel {
         switch value("-route") {
         case "setup": path = [.setup(twoPlayers: false)]
         case "training": path = [.training]
+        case "academy": path = [.academy]
+        case let r? where r.hasPrefix("lesson."):
+            if let l = Lesson(rawValue: String(r.dropFirst(7))) { path = [.academy, .lesson(l)] }
+        case let r? where r.hasPrefix("play."):
+            if let l = Lesson(rawValue: String(r.dropFirst(5))) { path = [.academy, .lesson(l)]; startLesson(l) }
         case "daily": path = [.daily]
         case "tournament": path = [.tournament]
         case "collection": path = [.collection]
@@ -153,6 +160,12 @@ final class AppModel {
         return new
     }
 
+    func recordLesson(_ l: Lesson, points: Int, carreaux: Int) -> [BouleSet] {
+        let new = progress.recordLesson(l, points: points, carreaux: carreaux)
+        saveProgress()
+        return new
+    }
+
     func recordDaily(day: String, achieved: Bool, carreaux: Int) -> [BouleSet] {
         let new = progress.recordDaily(day: day, achieved: achieved, carreaux: carreaux)
         saveProgress()
@@ -199,6 +212,11 @@ final class AppModel {
 
     func startTraining(_ w: Workshop) {
         start(MatchConfig(mode: .training(w), format: .singles, terrain: w.terrain, target: 13,
+                          playerSet: progress.selected, seed: newSeed()))
+    }
+
+    func startLesson(_ l: Lesson) {
+        start(MatchConfig(mode: .lesson(l), format: .singles, terrain: l.terrain, target: 13,
                           playerSet: progress.selected, seed: newSeed()))
     }
 

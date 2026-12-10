@@ -22,6 +22,7 @@
 - ✅ Five terrains, each with its own ground, light and sound: Village Square, Town Garden, Beach at Dusk, Pine Wood and a Provence Boulodrome
 - ✅ A rival that plays by the same rules and the same physics, in three levels: Beginner, Club Player and Champion
 - ✅ A tape measure that comes out when two boules are too close to call
+- ✅ Academy: one lesson for each throw, explaining when to use it and how it is done, with a five-attempt exercise where every attempt is explained (short, long, left, right, on the fly, carreau)
 - ✅ Training workshops for pointing, shooting and the carreau, scored in stars
 - ✅ Play of the Day: one seeded situation per calendar day, the same on every device, with a streak of days
 - ✅ Algarve Tournament: knockout rounds across the terrains, with a cup at the end
@@ -83,7 +84,7 @@ From home, swipe to a terrain, then tap **Play** or pick a mode. Choose Singles,
 
 The team that wins the toss throws the jack, then the first boule. Pick a throw (**Roll**, **Half lob**, **High lob** or **Shot**), touch the circle, pull back and release: the direction of the pull aims, its length sets the power, and the mark on the ground shows where the boule will land. After that, whoever does not hold the point plays, until they take it or run out of boules. When every boule is on the ground, the closest team scores one point for each boule nearer the jack than the rival's best. First to 13 wins.
 
-Tap **Measure** at any time for the view from above. **Pause** shows the rules of the mode and lets you resume, save and leave, restart or abandon. **Training** has workshops for pointing, shooting and the carreau. **Play of the Day** is one seeded situation for the calendar day. **Algarve Tournament** takes you through the terrains to the cup. **Collection** shows every set of boules you have opened; tap one to play with it. **Records** keeps matches, wins, losses, carreaux and the daily streak on the device. **Settings** is where you choose Português (PT-PT) or English, and Dark, Light or System appearance, plus sound, haptics, match length, throw sensitivity, the aim line and the hand for the pause button.
+Tap **Measure** at any time for the view from above. **Pause** shows the rules of the mode and lets you resume, save and leave, restart or abandon. **Academy** has one lesson per throw: read when and how to use it, then practise it on the ground with that throw only, and see why each attempt scored what it did. **Training** has workshops for pointing, shooting and the carreau. **Play of the Day** is one seeded situation for the calendar day. **Algarve Tournament** takes you through the terrains to the cup. **Collection** shows every set of boules you have opened; tap one to play with it. **Records** keeps matches, wins, losses, carreaux and the daily streak on the device. **Settings** is where you choose Português (PT-PT) or English, and Dark, Light or System appearance, plus sound, haptics, match length, throw sensitivity, the aim line and the hand for the pause button.
 
 ## 🧪 Testing
 

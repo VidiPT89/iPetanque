@@ -76,6 +76,30 @@ final class iPetanqueUITests: XCTestCase {
         wait(for: [gone], timeout: 4)
     }
 
+    func testALessonLocksTheThrowAndMovesToTheNextAttempt() {
+        let app = launch()
+        let academy = app.buttons["mode.academy"]
+        if !academy.waitForExistence(timeout: 5) || !academy.isHittable { app.swipeUp() }
+        academy.tap()
+        let lesson = app.buttons["lesson.roll"]
+        XCTAssertTrue(lesson.waitForExistence(timeout: 3))
+        lesson.tap()
+        let start = app.buttons["startLesson"]
+        XCTAssertTrue(start.waitForExistence(timeout: 3))
+        start.tap()
+        let chip = app.descendants(matching: .any)["lessonChip"]
+        XCTAssertTrue(chip.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["style.halfLob"].exists, "The throw is fixed in a lesson")
+        let surface = app.descendants(matching: .any)["throwSurface"]
+        let from = surface.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        from.press(forDuration: 0.15, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: .slow, thenHoldForDuration: 0.1)
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: chip)
+        wait(for: [gone], timeout: 4)
+        XCTAssertTrue(chip.waitForExistence(timeout: 20), "The next attempt never came")
+        let board = app.descendants(matching: .any)["scoreboard"]
+        XCTAssertTrue(board.label.contains("2 of 5"), board.label)
+    }
+
     func testLanguageAndAppearanceSwitch() {
         let app = launch()
         app.buttons["settingsGear"].tap()

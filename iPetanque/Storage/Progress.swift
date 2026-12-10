@@ -107,13 +107,15 @@ struct PlayerProgress: Codable, Equatable, Sendable {
     var level: RivalLevel = .beginner
     /// Best points per workshop.
     var training: [String: Int] = [:]
+    /// Best points per academy lesson.
+    var lessons: [String: Int] = [:]
     /// The next tournament round to play, when a run is on.
     var tournamentRound: Int?
 
     init() {}
 
     enum CodingKeys: String, CodingKey {
-        case records, unlocked, selected, terrain, format, level, training, tournamentRound
+        case records, unlocked, selected, terrain, format, level, training, lessons, tournamentRound
     }
 
     init(from decoder: Decoder) throws {
@@ -130,6 +132,7 @@ struct PlayerProgress: Codable, Equatable, Sendable {
         format = (try? c.decodeIfPresent(String.self, forKey: .format)).flatMap { $0 }.flatMap(MatchFormat.init(rawValue:)) ?? .singles
         level = (try? c.decodeIfPresent(String.self, forKey: .level)).flatMap { $0 }.flatMap(RivalLevel.init(rawValue:)) ?? .beginner
         training = (try? c.decodeIfPresent([String: Int].self, forKey: .training)) ?? [:]
+        lessons = (try? c.decodeIfPresent([String: Int].self, forKey: .lessons)) ?? [:]
         tournamentRound = (try? c.decodeIfPresent(Int.self, forKey: .tournamentRound)).flatMap { $0 }
     }
 
@@ -142,11 +145,16 @@ struct PlayerProgress: Codable, Equatable, Sendable {
         try c.encode(format.rawValue, forKey: .format)
         try c.encode(level.rawValue, forKey: .level)
         try c.encode(training, forKey: .training)
+        try c.encode(lessons, forKey: .lessons)
         try c.encodeIfPresent(tournamentRound, forKey: .tournamentRound)
     }
 
     var trainingStars: Int {
         Workshop.allCases.reduce(0) { $0 + $1.stars(for: training[$1.rawValue] ?? 0) }
+    }
+
+    var academyStars: Int {
+        Lesson.allCases.reduce(0) { $0 + Lesson.stars(for: lessons[$1.rawValue] ?? 0) }
     }
 
     func isMet(_ r: BouleSet.Requirement) -> Bool {
@@ -206,6 +214,14 @@ struct PlayerProgress: Codable, Equatable, Sendable {
     @discardableResult
     mutating func recordTraining(_ w: Workshop, points: Int, carreaux: Int) -> [BouleSet] {
         training[w.rawValue] = max(training[w.rawValue] ?? 0, points)
+        records.carreaux += carreaux
+        return unlockEarned()
+    }
+
+    /// Records an academy lesson. Returns new sets.
+    @discardableResult
+    mutating func recordLesson(_ l: Lesson, points: Int, carreaux: Int = 0) -> [BouleSet] {
+        lessons[l.rawValue] = max(lessons[l.rawValue] ?? 0, points)
         records.carreaux += carreaux
         return unlockEarned()
     }

@@ -25,6 +25,8 @@ struct RootView: View {
                         switch route {
                         case let .setup(two): PlaySetupView(twoPlayers: two)
                         case .training: TrainingView()
+                        case .academy: AcademyView()
+                        case let .lesson(l): LessonView(lesson: l)
                         case .daily: DailyView()
                         case .tournament: TournamentView()
                         case .collection: CollectionView()

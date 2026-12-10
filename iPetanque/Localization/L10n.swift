@@ -73,6 +73,14 @@ enum L10n {
         // Length, pause and origin
         case length, oneEnd, oneEndNote, origin, restart, restartConfirm, abandon, abandonConfirm
         case progressLost, privacyPolicy, recLosses, pauseRulesMatch, pauseRulesOneEnd
+
+        // Academy
+        case academy, academyNote, academyIntro, lessonWhen, lessonHow, lessonExercise
+        case lessonScoringPoint, lessonScoringShot, startLesson, lessonDone, nextLesson
+        case rollCue, halfLobCue, highLobCue, shotCue, rollWhen, halfLobWhen, highLobWhen, shotWhen
+        case rollHow, halfLobHow, highLobHow, shotHow, rollExercise, halfLobExercise, highLobExercise, shotExercise
+        case verdictClose, verdictShort, verdictLong, verdictLeft, verdictRight, verdictDead
+        case verdictHitGuard, verdictMissed, verdictRafle, verdictOnTheFly, verdictCarreau
     }
 
     static func text(_ key: Key, _ lang: Language) -> String {
@@ -333,6 +341,45 @@ enum L10n {
         .axTerrain: "Terreno de jogo",
         .axBoule: "Bola de %@ a %@ centímetros do bolim",
         .axJack: "Bolim a %@ metros",
+
+        .academy: "Academia",
+        .academyNote: "Uma lição por lançamento, com exercício e correção.",
+        .academyIntro: "Cada lançamento tem o seu momento. Em cada lição vês quando se usa e como se faz, e depois treinas no terreno só com esse lançamento: cinco tentativas, cada uma corrigida.",
+        .lessonWhen: "Quando usar",
+        .lessonHow: "Como se faz",
+        .lessonExercise: "O exercício",
+        .lessonScoringPoint: "Por tentativa: 3 pontos a menos de 5 cm do bolim, 2 até 15 cm, 1 até 30 cm.",
+        .lessonScoringShot: "Por tentativa: carreau vale 3, bater ao ferro (sem tocar no chão antes) vale 2, à rafa (toca no chão antes) vale 1.",
+        .startLesson: "Começar a lição",
+        .lessonDone: "Lição terminada",
+        .nextLesson: "Próxima lição",
+        .rollCue: "Rente ao chão: cai logo e rola quase tudo.",
+        .halfLobCue: "Arco médio: cai a meio e rola o resto.",
+        .highLobCue: "Arco alto: cai perto do bolim e quase não rola.",
+        .shotCue: "Tenso e direito à bola, para a tirar do sítio.",
+        .rollWhen: "Em terreno liso e limpo, como um boulodrome, e com o bolim perto. Como a bola anda sempre no chão, é fácil de controlar, mas qualquer pedra ou bola no caminho desvia-a.",
+        .halfLobWhen: "É o lançamento de todos os dias. Serve na maioria dos terrenos e distâncias, porque a bola passa por cima das irregularidades da primeira metade e só rola na segunda.",
+        .highLobWhen: "Quando o caminho está tapado por bolas ou o terreno tem pedras e buracos. A bola sobe alto, cai perto do bolim e fica quase onde cai.",
+        .shotWhen: "Quando o adversário tem o ponto e não o consegues bater apontando. Tira-se a bola dele para recuperar o ponto.",
+        .rollHow: "Baixa-te no círculo e larga a bola rente ao chão. Puxa pouco: a bola toca no chão logo à frente e rola até ao bolim. A força decide tudo, porque é o rolar que a leva até lá.",
+        .halfLobHow: "Escolhe o sítio onde a bola deve cair, a meio caminho, e lança num arco médio. Daí, rola o resto até ao bolim. Num terreno mais lento, o ponto de queda avança.",
+        .highLobHow: "De pé, lança num arco alto, quase a pique no fim. Aponta a queda para pouco antes do bolim: a bola trava logo ao cair. O erro típico é cair longe demais e passar o bolim.",
+        .shotHow: "De pé, lançamento tenso e direito à bola, com força. O melhor é bater-lhe sem tocar no chão antes: é o tiro ao ferro. Se a tua bola ficar no lugar da outra, é carreau, o lançamento mais bonito do jogo.",
+        .rollExercise: "No boulodrome, com o bolim a cerca de 5 metros. Pára a bola dentro dos anéis.",
+        .halfLobExercise: "Na praça de terra batida, com o bolim entre 6,5 e 8 metros. Pára a bola dentro dos anéis.",
+        .highLobExercise: "Duas bolas tapam o caminho, a menos de um metro do bolim. Passa por cima sem lhes tocar e pára junto ao bolim. Se lhes tocares, a tentativa vale 0.",
+        .shotExercise: "No boulodrome, uma bola do adversário está junto ao bolim. Tira-a do sítio em cada tentativa.",
+        .verdictClose: "A %d cm do bolim · +%d",
+        .verdictShort: "Curta, faltaram %d cm. Puxa um pouco mais.",
+        .verdictLong: "Comprida, passou %d cm. Puxa um pouco menos.",
+        .verdictLeft: "%d cm à esquerda.",
+        .verdictRight: "%d cm à direita.",
+        .verdictDead: "Bola morta: saiu do terreno.",
+        .verdictHitGuard: "Tocaste nas bolas do caminho. Arco mais alto, a cair depois delas.",
+        .verdictMissed: "Falhaste a bola. Aponta mesmo a ela.",
+        .verdictRafle: "À rafa: tocou no chão antes de bater · +1",
+        .verdictOnTheFly: "Ao ferro! Bateste sem tocar no chão · +2",
+        .verdictCarreau: "Carreau! A tua ficou no lugar dela · +3",
     ]
 
     static let en: [Key: String] = [
@@ -588,5 +635,44 @@ enum L10n {
         .axTerrain: "Playing ground",
         .axBoule: "%@ boule, %@ centimetres from the jack",
         .axJack: "Jack at %@ metres",
+
+        .academy: "Academy",
+        .academyNote: "One lesson for each throw, with an exercise and feedback.",
+        .academyIntro: "Every throw has its moment. Each lesson shows when to use it and how it is done, then you practise on the ground with that throw only: five attempts, each one explained.",
+        .lessonWhen: "When to use it",
+        .lessonHow: "How it is done",
+        .lessonExercise: "The exercise",
+        .lessonScoringPoint: "Each attempt: 3 points within 5 cm of the jack, 2 within 15 cm, 1 within 30 cm.",
+        .lessonScoringShot: "Each attempt: a carreau is worth 3, striking on the fly (without touching the ground first) 2, a rafle (touching the ground first) 1.",
+        .startLesson: "Start the lesson",
+        .lessonDone: "Lesson finished",
+        .nextLesson: "Next lesson",
+        .rollCue: "Low to the ground: lands at once and rolls nearly all the way.",
+        .halfLobCue: "Middle arc: lands halfway and rolls the rest.",
+        .highLobCue: "High arc: lands near the jack and barely rolls.",
+        .shotCue: "Tight and straight at the boule, to knock it away.",
+        .rollWhen: "On smooth, clean ground such as a boulodrome, with the jack close. The boule stays on the ground the whole way, so it is easy to control, but any stone or boule in the way turns it aside.",
+        .halfLobWhen: "The everyday throw. It works on most grounds and distances, because the boule flies over the bumps of the first half and only rolls in the second.",
+        .highLobWhen: "When the way is blocked by boules or the ground has stones and holes. The boule goes up high, lands near the jack and stays almost where it lands.",
+        .shotWhen: "When the rival holds the point and you cannot beat it by pointing. You knock their boule away to win the point back.",
+        .rollHow: "Crouch in the circle and let the boule go close to the ground. Pull a little: it touches down just in front and rolls to the jack. Power is everything, because the roll is what takes it there.",
+        .halfLobHow: "Pick the spot where the boule should land, halfway, and throw a middle arc. From there it rolls the rest of the way. On a slower ground, the landing spot moves forward.",
+        .highLobHow: "Standing, throw a high arc that comes down almost straight. Aim to land just short of the jack: the boule stops soon after it lands. The usual mistake is landing too far and going past the jack.",
+        .shotHow: "Standing, a tight throw straight at the boule, with power. Best is to strike it without touching the ground first: that is shooting on the fly. If your boule stays in the other one's place, it is a carreau, the finest throw in the game.",
+        .rollExercise: "On the boulodrome, with the jack about 5 metres away. Stop the boule inside the rings.",
+        .halfLobExercise: "On the earth square, with the jack between 6.5 and 8 metres. Stop the boule inside the rings.",
+        .highLobExercise: "Two boules block the way, less than a metre short of the jack. Go over them without touching them and stop by the jack. Touch them and the attempt scores 0.",
+        .shotExercise: "On the boulodrome, a rival boule sits by the jack. Knock it away on every attempt.",
+        .verdictClose: "%d cm from the jack · +%d",
+        .verdictShort: "Short by %d cm. Pull a little more.",
+        .verdictLong: "Long by %d cm. Pull a little less.",
+        .verdictLeft: "%d cm to the left.",
+        .verdictRight: "%d cm to the right.",
+        .verdictDead: "Dead boule: it left the piste.",
+        .verdictHitGuard: "You touched the boules in the way. Throw higher and land past them.",
+        .verdictMissed: "Missed the boule. Aim right at it.",
+        .verdictRafle: "A rafle: it touched the ground before striking · +1",
+        .verdictOnTheFly: "On the fly! Struck without touching the ground · +2",
+        .verdictCarreau: "Carreau! Yours took its place · +3",
     ]
 }
