@@ -81,6 +81,13 @@ struct IntroView: View {
             VStack(spacing: 0) {
                 Spacer().frame(height: groundY + r * 1.9)
                 title(t: t, size: size)
+                Text("Petanca")
+                    .font(.system(size: min(18, size.width * 0.045), weight: .heavy, design: .rounded).smallCaps())
+                    .tracking(3)
+                    .foregroundStyle(Palette.amber)
+                    .opacity(reduceMotion ? fade : smoothstep((t - titleAt - 0.55) / 0.35))
+                    .padding(.top, 2)
+                    .accessibilityHidden(true)
                 Spacer()
                 credits
                     .opacity(reduceMotion ? fade : smoothstep((t - creditsAt) / 0.55))

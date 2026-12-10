@@ -92,6 +92,10 @@ struct SettingsView: View {
                                 .font(.system(.footnote, design: .rounded))
                                 .foregroundStyle(Palette.secondaryText)
                                 .multilineTextAlignment(.center)
+                            Link(app.t(.privacyPolicy), destination: URL(string: "https://github.com/VidiPT89/iPetanque/blob/main/PRIVACY.md")!)
+                                .font(.system(.footnote, design: .rounded).weight(.semibold))
+                                .foregroundStyle(Palette.accentText)
+                                .accessibilityIdentifier("link.privacy")
                         }
                         .frame(maxWidth: .infinity)
                         .card()

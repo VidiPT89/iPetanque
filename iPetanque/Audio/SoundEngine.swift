@@ -162,6 +162,16 @@ final class SoundEngine {
         engine.connect(node, to: engine.mainMixerNode, format: mono)
         engine.mainMixerNode.outputVolume = 0.85
         do { try engine.start() } catch { started = false }
+        // After a call, an alarm or a change of headphones, start again so the ambience comes back.
+        let centre = NotificationCenter.default
+        centre.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  AVAudioSession.InterruptionType(rawValue: raw) == .ended else { return }
+            self?.ensureRunning()
+        }
+        centre.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            self?.ensureRunning()
+        }
     }
 
     /// A call, an alarm or a route change stops the engine; start it again on the next sound.

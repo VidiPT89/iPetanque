@@ -112,6 +112,7 @@ struct RecordsView: View {
         let rows: [(String, String, Int)] = [
             ("flag.checkered", app.t(.recMatches), r.matches),
             ("trophy.fill", app.t(.recWins), r.wins),
+            ("xmark.circle", app.t(.recLosses), max(0, r.matches - r.wins)),
             ("hand.raised.fill", app.t(.recEndsWon), r.endsWon),
             ("arrow.up.right", app.t(.recBiggestEnd), r.biggestEnd),
             ("sparkle", app.t(.recCarreaux), r.carreaux),

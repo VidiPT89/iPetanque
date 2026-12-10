@@ -46,6 +46,14 @@ struct HomeView: View {
                             modes
                             footer
                                 .cascade(9, shown: shown)
+                            Text(app.t(.origin))
+                                .font(.system(.footnote, design: .rounded))
+                                .foregroundStyle(Palette.secondaryText)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 8)
+                                .padding(.horizontal, 12)
+                                .cascade(10, shown: shown)
                         }
                         .padding(.horizontal, 20)
                         .frame(maxWidth: 620)
@@ -75,6 +83,14 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Wordmark(size: 38, color: .white)
                     .shadow(color: .black.opacity(0.4), radius: 10, y: 3)
+                Text("Petanca")
+                    .font(.system(.caption, design: .rounded).weight(.heavy).smallCaps())
+                    .tracking(2)
+                    .foregroundStyle(Palette.amber)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(.black.opacity(0.45)))
+                    .accessibilityHidden(true)
                 Text(app.t(.tagline))
                     .font(.system(.footnote, design: .rounded).weight(.semibold))
                     .foregroundStyle(.white.opacity(0.9))
