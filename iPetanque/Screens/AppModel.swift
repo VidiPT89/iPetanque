@@ -38,6 +38,8 @@ final class AppModel {
     @ObservationIgnored var resumeSnapshot: MatchSnapshot?
     /// Debug builds only: open the view from above once the demo match is on screen.
     @ObservationIgnored var demoTopView = false
+    /// Debug builds only: shoot the rival's boule in the demo match.
+    @ObservationIgnored var demoShot = false
     private var saveFailedShown = false
 
     init() {
@@ -101,14 +103,19 @@ final class AppModel {
                 rules.score = [6, 12]
                 rules.end.thrown = [3, 3]
             }
+            if demo == "won" {
+                rules.score = [12, 6]
+                rules.end.thrown = [3, 3]
+            }
             var world = World(field: TerrainField(kind: config.terrain, seed: config.seed), seed: config.seed)
             world.place(.jack, at: Vec2(0.15, 8.3))
-            world.place(.boule(.b), at: Vec2(0.06, 8.16))
-            world.place(.boule(.a), at: Vec2(0.36, 8.06))
+            world.place(.boule(demo == "won" ? .a : .b), at: Vec2(0.06, 8.16))
+            world.place(.boule(demo == "won" ? .b : .a), at: Vec2(0.36, 8.06))
             world.place(.boule(.b), at: Vec2(-0.48, 8.92))
             resumeSnapshot = MatchSnapshot(config: config, rules: rules, world: world, stats: MatchStats(), training: nil, daily: nil,
                                            lastHumanTeam: .a, seedCounter: 1, style: .halfLob)
             demoTopView = demo == "measure"
+            demoShot = demo == "carreau"
             activeMatch = config
         }
     }
@@ -202,17 +209,24 @@ final class AppModel {
 
     /// "Play" on home: a singles match on the chosen terrain at the last level.
     func quickPlay() {
-        start(MatchConfig(mode: .versus(progress.level), format: progress.format, terrain: progress.terrain,
-                          target: settings.target, playerSet: progress.selected, seed: newSeed()))
+        let rival = lastRival
+        start(MatchConfig(mode: .versus(rival.level), format: progress.format, terrain: progress.terrain,
+                          target: settings.target, playerSet: progress.selected, seed: newSeed(), rival: rival))
     }
 
-    func startMatch(format: MatchFormat, terrain: TerrainKind, level: RivalLevel?, twoPlayers: Bool, target: Int? = nil) {
+    var lastRival: RivalPersona { progress.rival ?? .forLevel(progress.level) }
+
+    /// Against `rival`, or two players on this device when it is nil.
+    func startMatch(format: MatchFormat, terrain: TerrainKind, rival: RivalPersona?, target: Int? = nil) {
         progress.format = format
         progress.terrain = terrain
-        if let level { progress.level = level }
+        if let rival {
+            progress.rival = rival
+            progress.level = rival.level
+        }
         saveProgress()
-        start(MatchConfig(mode: twoPlayers ? .twoPlayers : .versus(level ?? .club), format: format, terrain: terrain,
-                          target: target ?? settings.target, playerSet: progress.selected, seed: newSeed()))
+        start(MatchConfig(mode: rival.map { .versus($0.level) } ?? .twoPlayers, format: format, terrain: terrain,
+                          target: target ?? settings.target, playerSet: progress.selected, seed: newSeed(), rival: rival))
     }
 
     func startTraining(_ w: Workshop) {
@@ -252,6 +266,18 @@ final class AppModel {
         guard let s = savedMatch else { return }
         resumeSnapshot = s
         activeMatch = s.config
+    }
+
+    // MARK: Review
+
+    var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0" }
+
+    /// True once per version, after a win; marks it as asked.
+    func takeReviewRequest() -> Bool {
+        guard !uiTesting, progress.shouldAskForReview(version: appVersion) else { return false }
+        progress.reviewAskedIn = appVersion
+        saveProgress()
+        return true
     }
 
     func goHome() {

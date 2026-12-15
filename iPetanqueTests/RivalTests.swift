@@ -49,6 +49,35 @@ final class RivalTests: XCTestCase {
         XCTAssertNotEqual(plan.intent, .point, "two boules glued to the jack: the champion shoots")
     }
 
+    /// Same level and same hands, different heads: Ti Chico shoots, Dona Odete points.
+    func testTiChicoShootsMoreThanDonaOdete() {
+        XCTAssertEqual(RivalPersona.chico.level, RivalPersona.odete.level)
+        func shots(_ rival: RivalPersona) -> Int {
+            (0..<12).filter { i in
+                let seed = UInt64(i)
+                var w = World(field: TerrainField(kind: .square, seed: seed), seed: seed)
+                w.place(.jack, at: Vec2(0, 8))
+                w.place(.boule(.a), at: Vec2(0.05 * Double(i % 5) - 0.1, 7.8))
+                var r = MatchRules(format: .singles, target: 13, firstJack: .a)
+                r.markJackPlaced()
+                r.end.thrown = [1, 0]
+                r.end.lastThrower = .a
+                return Rival.plan(world: w, rules: r, team: .b, level: rival.level, mood: rival.temperament, seed: seed).intent == .shoot
+            }.count
+        }
+        let chico = shots(.chico), odete = shots(.odete)
+        XCTAssertEqual(odete, 0)
+        XCTAssertGreaterThanOrEqual(chico, 6)
+    }
+
+    func testEveryRivalThrowsAValidJack() {
+        for rival in RivalPersona.allCases {
+            let d = rival.temperament.jackDistance
+            XCTAssertTrue(Jack.isValid(Vec2(0, Piste.circleY + d.lowerBound), circle: circle), rival.name)
+            XCTAssertTrue(Jack.isValid(Vec2(0, Piste.circleY + d.upperBound), circle: circle), rival.name)
+        }
+    }
+
     /// Plays many single throws at a jack: better levels finish closer on average.
     func testLevelsAreOrdered() {
         func meanDistance(_ level: RivalLevel) -> Double {

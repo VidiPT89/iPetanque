@@ -32,9 +32,11 @@ struct AcademyView: View {
                             .frame(width: 104, height: 78)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(app.t(lesson.style.nameKey)).font(Typo.heading).foregroundStyle(Palette.text)
-                                Text(lesson.frenchName)
-                                    .font(.system(.caption, design: .serif).italic())
-                                    .foregroundStyle(Palette.accentText)
+                                if app.lang != .fr {
+                                    Text(lesson.frenchName)
+                                        .font(.system(.caption, design: .serif).italic())
+                                        .foregroundStyle(Palette.accentText)
+                                }
                                 Text(app.t(lesson.cueKey))
                                     .font(.system(.caption, design: .rounded))
                                     .foregroundStyle(Palette.secondaryText)
@@ -89,9 +91,11 @@ struct LessonView: View {
                         Text(app.t(lesson.style.nameKey))
                             .font(Typo.title(28))
                             .foregroundStyle(Palette.text)
-                        Text(lesson.frenchName)
-                            .font(.system(.body, design: .serif).italic())
-                            .foregroundStyle(Palette.accentText)
+                        if app.lang != .fr {
+                            Text(lesson.frenchName)
+                                .font(.system(.body, design: .serif).italic())
+                                .foregroundStyle(Palette.accentText)
+                        }
                         Spacer()
                         StarsView(count: Lesson.stars(for: best), size: 16)
                     }

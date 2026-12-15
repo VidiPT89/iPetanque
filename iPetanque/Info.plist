@@ -18,6 +18,8 @@
 	<array>
 		<string>en</string>
 		<string>pt-PT</string>
+		<string>fr</string>
+		<string>es</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
@@ -31,6 +33,8 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.sports-games</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves the Play of the Day card to your photos, only when you choose to.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

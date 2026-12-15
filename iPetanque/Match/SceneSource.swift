@@ -13,6 +13,8 @@ enum CameraFocus: Equatable {
     case measure
     /// A wider look at the head, for the end summary.
     case overview
+    /// Low and close to where the replayed throw strikes.
+    case replay(at: Vec2)
     /// Slowly drifting, for the home screen.
     case showcase
 }

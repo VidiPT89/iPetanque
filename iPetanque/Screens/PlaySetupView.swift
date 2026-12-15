@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Choose the format, the terrain and (against the rival) the level.
+/// Choose the format, the terrain and (against the app) the rival.
 struct PlaySetupView: View {
     let twoPlayers: Bool
     @Environment(AppModel.self) private var app
     @State private var format: MatchFormat = .singles
     @State private var terrain: TerrainKind = .square
-    @State private var level: RivalLevel = .beginner
+    @State private var rival: RivalPersona = .joaquim
     @State private var target = 13
     @State private var shown = false
 
@@ -90,15 +90,15 @@ struct PlaySetupView: View {
                 if !twoPlayers {
                     VStack(spacing: 10) {
                         SectionTitle(text: app.t(.opponent))
-                        ForEach(RivalLevel.allCases) { l in
-                            choiceRow(selected: level == l, id: "level.\(l.rawValue)") {
-                                level = l
+                        ForEach(RivalPersona.allCases) { r in
+                            choiceRow(selected: rival == r, id: "rival.\(r.rawValue)") {
+                                rival = r
                             } content: {
                                 HStack(spacing: 14) {
-                                    PortraitView(persona: .forLevel(l), size: 50)
+                                    PortraitView(persona: r, size: 50)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(RivalPersona.forLevel(l).name).font(Typo.heading).foregroundStyle(Palette.text)
-                                        Text("\(app.t(l.nameKey)) · \(app.t(l.noteKey))")
+                                        Text(r.name).font(Typo.heading).foregroundStyle(Palette.text)
+                                        Text("\(app.t(r.level.nameKey)) · \(app.t(r.noteKey))")
                                             .font(.system(.caption, design: .rounded))
                                             .foregroundStyle(Palette.secondaryText)
                                             .fixedSize(horizontal: false, vertical: true)
@@ -111,7 +111,7 @@ struct PlaySetupView: View {
                 }
 
                 Button {
-                    app.startMatch(format: format, terrain: terrain, level: twoPlayers ? nil : level, twoPlayers: twoPlayers, target: target)
+                    app.startMatch(format: format, terrain: terrain, rival: twoPlayers ? nil : rival, target: target)
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "play.fill")
@@ -132,7 +132,7 @@ struct PlaySetupView: View {
         .onAppear {
             format = app.progress.format
             terrain = app.progress.terrain
-            level = app.progress.level
+            rival = app.lastRival
             target = app.settings.target
             shown = true
         }

@@ -153,25 +153,54 @@ final class ProgressTests: XCTestCase {
     func testFirstLanguageFollowsTheSystem() {
         XCTAssertEqual(Language.initial(preferred: ["pt-PT"]), .pt)
         XCTAssertEqual(Language.initial(preferred: ["pt-BR", "en"]), .pt)
-        XCTAssertEqual(Language.initial(preferred: ["fr-FR"]), .en)
+        XCTAssertEqual(Language.initial(preferred: ["fr-FR"]), .fr)
+        XCTAssertEqual(Language.initial(preferred: ["es-419"]), .es)
+        XCTAssertEqual(Language.initial(preferred: ["de-DE"]), .en)
         XCTAssertEqual(Language.initial(preferred: []), .en)
     }
 
-    func testEveryTextExistsInBothLanguages() {
+    func testEveryTextExistsInEveryLanguage() {
         for key in L10n.Key.allCases {
-            XCTAssertNotNil(L10n.pt[key], "pt missing \(key)")
-            XCTAssertNotNil(L10n.en[key], "en missing \(key)")
-            XCTAssertFalse(L10n.pt[key]!.isEmpty)
-            XCTAssertFalse(L10n.en[key]!.isEmpty)
-            // Same placeholders in both.
+            // Same placeholders, in the same order, in every language.
             func placeholders(_ s: String) -> [String] {
                 s.components(separatedBy: "%").dropFirst().map { String($0.prefix(1)) }
             }
-            XCTAssertEqual(placeholders(L10n.pt[key]!), placeholders(L10n.en[key]!), "\(key)")
+            for lang in Language.allCases {
+                let text = L10n.table(lang)[key] ?? ""
+                XCTAssertFalse(text.isEmpty, "\(lang) missing \(key)")
+                XCTAssertEqual(placeholders(text), placeholders(L10n.en[key]!), "\(lang) \(key)")
+            }
         }
         XCTAssertEqual(L10n.developedBy, "Developed by David Arsénio Martins")
         XCTAssertEqual(L10n.website, "https://ividi.dev/")
         XCTAssertEqual(L10n.github, "https://github.com/VidiPT89/")
+    }
+
+    func testDailyTriesCountUpToTheFirstSuccess() throws {
+        var p = PlayerProgress()
+        p.recordDaily(day: "2026-12-15", achieved: false)
+        XCTAssertEqual(p.records.dailyTries, 1)
+        XCTAssertNil(p.records.dailySolvedIn)
+        p.recordDaily(day: "2026-12-15", achieved: true)
+        p.recordDaily(day: "2026-12-15", achieved: false)
+        XCTAssertEqual(p.records.dailySolvedIn, 2)
+        XCTAssertEqual(p.records.dailyTries, 2)
+        let back = try JSONDecoder().decode(PlayerProgress.self, from: JSONEncoder().encode(p))
+        XCTAssertEqual(back, p)
+        p.recordDaily(day: "2026-12-16", achieved: false)
+        XCTAssertNil(p.records.dailySolvedIn)
+        XCTAssertEqual(p.records.dailyTries, 1)
+    }
+
+    func testAReviewIsAskedOncePerVersionAfterAFewWins() {
+        var p = PlayerProgress()
+        p.records.wins = 2
+        XCTAssertFalse(p.shouldAskForReview(version: "1.1.0"))
+        p.records.wins = 3
+        XCTAssertTrue(p.shouldAskForReview(version: "1.1.0"))
+        p.reviewAskedIn = "1.1.0"
+        XCTAssertFalse(p.shouldAskForReview(version: "1.1.0"))
+        XCTAssertTrue(p.shouldAskForReview(version: "1.2.0"))
     }
 
     func testPortugueseIsFromPortugal() {

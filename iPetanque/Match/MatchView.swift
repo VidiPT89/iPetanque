@@ -1,5 +1,6 @@
 import SwiftUI
 import SpriteKit
+import StoreKit
 
 struct MatchView: View {
     @Environment(AppModel.self) private var app
@@ -33,6 +34,7 @@ struct MatchView: View {
                 let s = GameScene(terrain: controller.terrain, field: controller.fieldForScene, size: geo.size)
                 s.reduceMotion = reduceMotion
                 s.source = controller
+                s.locale = app.lang.locale
                 controller.reduceMotion = reduceMotion
                 scene = s
                 SoundEngine.shared.setAmbience(controller.terrain)
@@ -44,6 +46,15 @@ struct MatchView: View {
                         controller.showTopView = true
                     }
                 }
+                #if DEBUG
+                if app.demoShot {
+                    app.demoShot = false
+                    Task {
+                        try? await Task.sleep(for: .seconds(2))
+                        controller.demoShot()
+                    }
+                }
+                #endif
             }
         }
         .statusBarHidden()
@@ -99,7 +110,7 @@ struct MatchView: View {
         let degrees = Int((abs(axLateral) * 180 / .pi).rounded())
         parts.append(degrees == 0 ? app.t(.aimStraight) : app.t(.aimOffset, app.t(axLateral < 0 ? .left : .right), degrees))
         if let jack = controller.world.liveJack {
-            parts.append(app.t(.axJack, String(format: "%.1f", jack.ground.distance(to: controller.circle))))
+            parts.append(app.t(.axJack, String(format: "%.1f", locale: app.lang.locale, jack.ground.distance(to: controller.circle))))
             if let (b, gap) = controller.distances().first, let team = b.kind.team {
                 parts.append(app.t(.axBoule, controller.name(team), "\(Int((gap * 100).rounded()))"))
             }
@@ -145,6 +156,25 @@ struct MatchView: View {
             .padding(.horizontal, 14)
             .animation(Motion.surface, value: showLens)
             Spacer()
+            if controller.phase == .replaying {
+                Button {
+                    controller.skipReplay()
+                } label: {
+                    HStack(spacing: 10) {
+                        Label(app.t(.replay), systemImage: "slowmo")
+                        Text(app.t(.skip)).foregroundStyle(Palette.amber)
+                    }
+                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 46)
+                    .background(Capsule().fill(.black.opacity(0.6)))
+                }
+                .buttonStyle(PressableStyle())
+                .padding(.bottom, max(bottom, 14) + 12)
+                .transition(.opacity)
+                .accessibilityIdentifier("skipReplay")
+            }
             if controller.humanAiming {
                 VStack(spacing: 12) {
                     if controller.aiming {
@@ -188,7 +218,7 @@ struct MatchView: View {
             .buttonStyle(IconButtonStyle(onImage: true))
             .accessibilityLabel(app.t(.pause))
             .accessibilityIdentifier("pause")
-            if controller.world.liveJack != nil && controller.phase != .flying {
+            if controller.world.liveJack != nil && controller.phase != .flying && controller.phase != .replaying {
                 Button {
                     controller.showTopView = true
                     SoundEngine.shared.play(.tape)
@@ -887,7 +917,7 @@ struct TopView: View {
                                         .background(Capsule().fill(Palette.amber))
                                 }
                                 Spacer()
-                                Text(app.t(.centimetres, String(format: item.1 < 0.1 ? "%.1f" : "%.0f", item.1 * 100)))
+                                Text(app.t(.centimetres, String(format: item.1 < 0.1 ? "%.1f" : "%.0f", locale: app.lang.locale, item.1 * 100)))
                                     .font(Typo.number(16))
                                     .foregroundStyle(i == 0 ? Palette.accentText : Palette.secondaryText)
                             }
@@ -908,6 +938,7 @@ struct TopView: View {
 struct ResultView: View {
     let result: MatchResult
     let controller: MatchController
+    @Environment(\.requestReview) private var requestReview
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
@@ -992,6 +1023,9 @@ struct ResultView: View {
                         .buttonStyle(PrimaryButtonStyle())
                         .accessibilityIdentifier("again")
                     }
+                    if case let .daily(day) = controller.config.mode {
+                        DailyShareButton(play: DailyPlay(day: day))
+                    }
                     Button(app.t(.home)) {
                         app.goHome()
                     }
@@ -1012,6 +1046,13 @@ struct ResultView: View {
         }
         .onAppear {
             withAnimation(Motion.surface) { shown = true }
+        }
+        .task {
+            // After a win against a rival, once it has been enjoyed for a moment.
+            guard result.won, controller.config.mode.isMatch, controller.config.mode != .twoPlayers else { return }
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled, app.takeReviewRequest() else { return }
+            requestReview()
         }
     }
 

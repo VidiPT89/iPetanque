@@ -96,7 +96,7 @@ struct DailyView: View {
                         .frame(height: 190)
                     LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(play.day)
+                        Text(app.dayText(play.day))
                             .font(Typo.caption)
                             .foregroundStyle(.white.opacity(0.8))
                         Text(app.t(play.terrain.nameKey))
@@ -156,6 +156,10 @@ struct DailyView: View {
                 .buttonStyle(PrimaryButtonStyle(tall: true))
                 .accessibilityIdentifier("startDaily")
                 .cascade(3, shown: shown)
+                if app.dailyDoneToday && app.progress.records.dailySolvedIn != nil {
+                    DailyShareButton(play: play, identifier: "shareDaily.today")
+                        .cascade(4, shown: shown)
+                }
             }
             .padding(20)
             .frame(maxWidth: 620)
@@ -199,6 +203,7 @@ struct DailyDiagram: View {
                 }
                 JackIcon(size: max(7, 0.03 * scale)).position(pt(play.jack))
             }
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .accessibilityHidden(true)
     }

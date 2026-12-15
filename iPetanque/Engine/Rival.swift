@@ -108,9 +108,9 @@ enum Rival {
 
     // MARK: Jack
 
-    static func jackThrow(field: TerrainField, circle: Vec2, level: RivalLevel, seed: UInt64) -> ThrowInput {
+    static func jackThrow(field: TerrainField, circle: Vec2, level: RivalLevel, mood: Temperament = Temperament(), seed: UInt64) -> ThrowInput {
         var rng = SeededRandom(seed: SeededRandom.seed(seed, 77))
-        let distance = rng.range(6.6, 9.4)
+        let distance = rng.range(mood.jackDistance.lowerBound, mood.jackDistance.upperBound)
         let target = Vec2(clamp(circle.x + rng.range(-0.5, 0.5), -1.2, 1.2), circle.y + distance)
         return calibrate(field: field, circle: circle, kind: .jack, style: .halfLob, target: target,
                          passes: min(level.readingPasses, 1), seed: seed)
@@ -129,7 +129,7 @@ enum Rival {
 
     // MARK: Choosing a throw
 
-    static func plan(world: World, rules: MatchRules, team: Team, level: RivalLevel, seed: UInt64) -> RivalPlan {
+    static func plan(world: World, rules: MatchRules, team: Team, level: RivalLevel, mood: Temperament = Temperament(), seed: UInt64) -> RivalPlan {
         let circle = rules.end.circle
         guard let jack = world.liveJack else {
             return RivalPlan(input: ThrowInput(style: .halfLob, heading: 0, distance: 6), intent: .point, expected: 0)
@@ -156,8 +156,8 @@ enum Rival {
             let d = rb.ground.distance(to: jack.ground)
             switch level {
             case .beginner: return d < 0.12 && rng.chance(0.2)
-            case .club: return d < 0.45
-            case .champion: return d < 0.7
+            case .club: return d < mood.shootWithin ?? 0.45
+            case .champion: return d < mood.shootWithin ?? 0.7
             }
         }()
         if considersShooting, let target = rivalBest {
@@ -171,6 +171,7 @@ enum Rival {
         }
 
         var bestPlan: RivalPlan?
+        var bestLiking = -Double.infinity
         for (index, (input, intent)) in candidates.enumerated() {
             var total = 0.0
             for s in 0..<level.samples {
@@ -185,7 +186,11 @@ enum Rival {
                 total += value(of: w, rules: after, for: team, level: level)
             }
             let mean = total / Double(level.samples)
-            if bestPlan == nil || mean > bestPlan!.expected + 1e-9 {
+            var liking = mean
+            if intent == .shoot { liking += mood.shootBonus }
+            if input.style == .highLob { liking += mood.highLobBonus }
+            if liking > bestLiking + 1e-9 {
+                bestLiking = liking
                 bestPlan = RivalPlan(input: input, intent: intent, expected: mean)
             }
         }

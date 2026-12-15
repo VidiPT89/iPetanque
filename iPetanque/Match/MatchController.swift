@@ -31,6 +31,8 @@ struct MatchConfig: Identifiable, Codable, Equatable, Hashable {
     var target: Int
     var playerSet: BouleSet
     var seed: UInt64
+    /// Who plays against you in a `versus` match. Nil in matches saved before there was a choice.
+    var rival: RivalPersona? = nil
 
     /// The same game again, with a new seed.
     func again() -> MatchConfig {
@@ -101,6 +103,8 @@ enum MatchPhase: Equatable {
     case aiming(Team, jack: Bool)
     case flying
     case settling
+    /// The last throw again, in slow motion.
+    case replaying
     case measuring
     case endSummary
     case passDevice(Team)
@@ -155,6 +159,12 @@ final class MatchController: SceneSource {
     @ObservationIgnored private var throwTeam: Team = .a
     @ObservationIgnored private var throwIsJack = false
     @ObservationIgnored private var carreauSeen = false
+    @ObservationIgnored private var holderBefore: Team?
+    // The throw is replayed by running the same physics again from its first instant.
+    @ObservationIgnored private var replayStart: World?
+    @ObservationIgnored private var replayFinal: World?
+    @ObservationIgnored private var replayKey = 0.0
+    @ObservationIgnored private var firstHit: (time: Double, at: Vec2)?
     @ObservationIgnored private var lastHumanTeam: Team? = .a
     @ObservationIgnored private var seedCounter: UInt64 = 1
     @ObservationIgnored private var flow: Task<Void, Never>?
@@ -250,8 +260,8 @@ final class MatchController: SceneSource {
         switch config.mode {
         case .twoPlayers:
             return app.t(team == .a ? .player1 : .player2)
-        case let .versus(level):
-            return team == .a ? app.t(.you) : RivalPersona.forLevel(level).name
+        case .versus:
+            return team == .a ? app.t(.you) : rivalPersona?.name ?? app.t(.opponent)
         case let .tournament(round):
             return team == .a ? app.t(.you) : Tournament.rounds[round].rival.name
         case .daily:
@@ -276,7 +286,7 @@ final class MatchController: SceneSource {
 
     var rivalPersona: RivalPersona? {
         switch config.mode {
-        case let .versus(level): return .forLevel(level)
+        case let .versus(level): return config.rival ?? .forLevel(level)
         case let .tournament(round): return Tournament.rounds[round].rival
         default: return nil
         }
@@ -368,6 +378,10 @@ final class MatchController: SceneSource {
         if phase == .measuring {
             measureProgress = min(1, measureProgress + dt / 1.3)
         }
+        if phase == .replaying {
+            stepReplay(dt)
+            return
+        }
         guard phase == .flying else { return }
         if slowUntil > 0 && clock > slowUntil {
             slowUntil = 0
@@ -400,6 +414,7 @@ final class MatchController: SceneSource {
                     Haptics.shared.play(.impact(min(1, impact / 8)))
                 }
             case let .hit(_, _, at, impulse, wood):
+                if firstHit == nil { firstHit = (world.time, at.ground) }
                 SoundEngine.shared.play(wood ? .wood(strength: impulse) : .steel(strength: impulse))
                 effects.append(.sparks(at: at, strength: impulse, wood: wood))
                 Haptics.shared.play(.impact(min(1, impulse / (wood ? 0.15 : 3))))
@@ -507,6 +522,9 @@ final class MatchController: SceneSource {
         throwIsJack = jack
         carreauSeen = false
         throwStart = world.time
+        replayStart = world
+        firstHit = nil
+        holderBefore = holder
         accumulator = 0
         holderID = nil
         ghost = nil
@@ -616,14 +634,15 @@ final class MatchController: SceneSource {
         let w = world
         let r = rules
         let level = rivalLevel
+        let mood = rivalPersona?.temperament ?? Temperament()
         let seed = nextSeed()
         let field = self.field
         let circle = self.circle
         let plan: ThrowInput = await Task.detached(priority: .userInitiated) {
             if jack {
-                return Rival.jackThrow(field: field, circle: circle, level: level, seed: seed)
+                return Rival.jackThrow(field: field, circle: circle, level: level, mood: mood, seed: seed)
             }
-            return Rival.plan(world: w, rules: r, team: team, level: level, seed: seed).input
+            return Rival.plan(world: w, rules: r, team: team, level: level, mood: mood, seed: seed).input
         }.value
         guard !Task.isCancelled else { return }
         var rng = SeededRandom(seed: SeededRandom.seed(seed, 99))
@@ -667,7 +686,8 @@ final class MatchController: SceneSource {
                 daily = d
             }
             updateHolder()
-            await sleep(1.1)
+            await sleep(carreau ? 1.8 : 1.1)
+            if carreau || (remaining(.a) == 0 && dailyPlay?.isAchieved(world) == true) { await playReplay() }
             await nextTurn()
         default:
             rules.recordBoule(by: throwTeam, world: world)
@@ -679,9 +699,73 @@ final class MatchController: SceneSource {
                 show(text, kind: holder == .a || config.mode == .twoPlayers ? .good : .info, for: 1.8)
             }
             await sleep(carreau ? 1.8 : 1.1)
+            if (carreau && isHuman(throwTeam)) || decidedTheMatch { await playReplay() }
             await nextTurn()
         }
     }
+
+    // MARK: Replay
+
+    /// The boule just thrown took the point, was the last one, and the end it closes wins the match.
+    private var decidedTheMatch: Bool {
+        guard rules.nextThrower(world: world) == nil, holderBefore != throwTeam,
+              case let .points(team, n) = rules.outcome(world: world), team == throwTeam else { return false }
+        return rules.score[team.rawValue] + n >= rules.target
+    }
+
+    private func playReplay() async {
+        guard app.settings.replays, !reduceMotion, !UIAccessibility.isVoiceOverRunning, !Task.isCancelled,
+              var w = replayStart, let id = thrownID else { return }
+        replayFinal = world
+        replayKey = firstHit?.time ?? max(throwStart, world.time - 0.6)
+        let at = firstHit?.at ?? world.body(id)?.ground ?? w.liveJack?.ground ?? circle
+        var skipped: [PhysicsEvent] = []
+        while w.time < replayKey - 0.45 && !w.isSettled { w.step(&skipped) }
+        banner = nil
+        showTopView = false
+        holderID = nil
+        accumulator = 0
+        world = w
+        cameraFocus = .replay(at: at)
+        phase = .replaying
+        while phase == .replaying && !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(40))
+        }
+        if let final = replayFinal { world = final }
+        replayFinal = nil
+        guard !Task.isCancelled else { return }
+        phase = .settling
+        cameraFocus = .jack
+        updateHolder()
+    }
+
+    private func stepReplay(_ dt: Double) {
+        accumulator += dt * (world.time < replayKey + 0.35 ? 0.25 : 0.8)
+        var events: [PhysicsEvent] = []
+        while accumulator >= World.dt {
+            world.step(&events)
+            accumulator -= World.dt
+        }
+        for case let .hit(_, _, at, impulse, wood) in events {
+            SoundEngine.shared.play(wood ? .wood(strength: impulse) : .steel(strength: impulse))
+            effects.append(.sparks(at: at, strength: impulse, wood: wood))
+        }
+        if world.isSettled || world.time > replayKey + 1.4 { phase = .settling }
+    }
+
+    func skipReplay() {
+        if phase == .replaying { phase = .settling }
+    }
+
+    #if DEBUG
+    /// A shot straight at the rival's closest boule, for screenshots and interface tests.
+    func demoShot() {
+        guard humanAiming, let jack = world.liveJack,
+              let target = world.liveBoules(.b).min(by: { $0.ground.distance(to: jack.ground) < $1.ground.distance(to: jack.ground) }) else { return }
+        let (heading, distance) = Launch.aim(at: target.ground, from: circle, style: .shot)
+        launch(team: .a, input: ThrowInput(style: .shot, heading: heading, distance: distance), jack: false)
+    }
+    #endif
 
     /// How far the boule just thrown stopped from the jack, edge to edge.
     private func thrownGapCentimetres() -> Int? {
@@ -928,8 +1012,9 @@ final class MatchController: SceneSource {
     // MARK: Saving
 
     func save() {
-        guard phase != .finished else { return }
-        let s = MatchSnapshot(config: config, rules: rules, world: world, stats: stats, training: training, daily: daily,
+        // In mid-throw the save from the start of the turn stands: the boule would be left hanging, and not counted.
+        guard phase != .finished, phase != .flying else { return }
+        let s = MatchSnapshot(config: config, rules: rules, world: replayFinal ?? world, stats: stats, training: training, daily: daily,
                               lastHumanTeam: lastHumanTeam, seedCounter: seedCounter, style: style)
         app.saveMatch(s)
     }
@@ -982,20 +1067,23 @@ extension ThrowStyle {
     }
 }
 
+extension RivalPersona {
+    var noteKey: L10n.Key {
+        switch self {
+        case .joaquim: return .joaquimNote
+        case .chico: return .chicoNote
+        case .odete: return .odeteNote
+        case .marcel: return .marcelNote
+        }
+    }
+}
+
 extension RivalLevel {
     var nameKey: L10n.Key {
         switch self {
         case .beginner: return .beginner
         case .club: return .club
         case .champion: return .champion
-        }
-    }
-
-    var noteKey: L10n.Key {
-        switch self {
-        case .beginner: return .beginnerNote
-        case .club: return .clubNote
-        case .champion: return .championNote
         }
     }
 }

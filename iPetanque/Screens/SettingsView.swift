@@ -11,8 +11,12 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     section(app.t(.language)) {
-                        OrangeSegmented(options: [(Language.pt, L10n.text(.portuguese, .pt)), (Language.en, L10n.text(.english, .en))],
-                                        selection: $model.settings.language, identifier: "language")
+                        VStack(spacing: 6) {
+                            OrangeSegmented(options: [(Language.pt, app.t(.portuguese)), (.en, app.t(.english))],
+                                            selection: $model.settings.language, identifier: "language")
+                            OrangeSegmented(options: [(Language.fr, app.t(.french)), (.es, app.t(.spanish))],
+                                            selection: $model.settings.language, identifier: "language")
+                        }
                             .accessibilityElement(children: .contain)
                             .accessibilityLabel(app.t(.language))
                     }
@@ -42,8 +46,7 @@ struct SettingsView: View {
                                 HStack {
                                     Label(app.t(.sensitivity), systemImage: "hand.draw.fill").foregroundStyle(Palette.text)
                                     Spacer()
-                                    Text(String(format: "×%.2f", app.settings.sensitivity)
-                                        .replacingOccurrences(of: ".", with: app.lang == .pt ? "," : "."))
+                                    Text(String(format: "×%.2f", locale: app.lang.locale, app.settings.sensitivity))
                                         .font(Typo.number(15))
                                         .foregroundStyle(Palette.accentText)
                                 }
@@ -64,6 +67,8 @@ struct SettingsView: View {
                                                 selection: $model.settings.pauseHand, identifier: "hand")
                                     .frame(maxWidth: 240)
                             }
+                            divider
+                            toggleRow(app.t(.replays), icon: "slowmo", isOn: $model.settings.replays, id: "replays")
                         }
                     }
                     section(app.t(.about)) {
@@ -81,7 +86,7 @@ struct SettingsView: View {
                                 .font(.system(.subheadline, design: .rounded).weight(.semibold))
                                 .foregroundStyle(Palette.accentText)
                                 .accessibilityIdentifier("link.github")
-                            Text("\(app.t(.version)) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0")")
+                            Text("\(app.t(.version)) \(app.appVersion)")
                                 .font(Typo.caption)
                                 .foregroundStyle(Palette.secondaryText)
                                 .padding(.top, 2)

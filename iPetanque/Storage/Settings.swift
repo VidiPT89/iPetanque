@@ -1,12 +1,22 @@
 import Foundation
 
 enum Language: String, Codable, CaseIterable, Sendable {
-    case pt, en
+    case pt, en, fr, es
 
-    /// First launch follows the system: Portuguese if it is set to Portuguese, English otherwise.
+    /// First launch follows the system: its language if the app has it, English otherwise.
     static func initial(preferred: [String] = Locale.preferredLanguages) -> Language {
         guard let first = preferred.first?.lowercased() else { return .en }
-        return first.hasPrefix("pt") ? .pt : .en
+        return Language(rawValue: String(first.prefix { $0 != "-" && $0 != "_" })) ?? .en
+    }
+
+    /// For numbers and dates, so they match the texts.
+    var locale: Locale {
+        switch self {
+        case .pt: return Locale(identifier: "pt_PT")
+        case .en: return Locale(identifier: "en_GB")
+        case .fr: return Locale(identifier: "fr_FR")
+        case .es: return Locale(identifier: "es_ES")
+        }
     }
 }
 
@@ -35,13 +45,15 @@ struct SettingsData: Codable, Equatable, Sendable {
     var sensitivity = 1.0
     var aimLine: AimLine = .on
     var pauseHand: PauseHand = .right
+    /// Slow-motion replays of a carreau and of the boule that wins a match.
+    var replays = true
 
     init(language: Language) {
         self.language = language
     }
 
     enum CodingKeys: String, CodingKey {
-        case language, appearance, effects, ambience, haptics, target, sensitivity, aimLine, pauseHand
+        case language, appearance, effects, ambience, haptics, target, sensitivity, aimLine, pauseHand, replays
     }
 
     init(from decoder: Decoder) throws {
@@ -56,5 +68,6 @@ struct SettingsData: Codable, Equatable, Sendable {
         sensitivity = clamp((try? c.decodeIfPresent(Double.self, forKey: .sensitivity)) ?? 1, 0.75, 1.25)
         aimLine = (try? c.decodeIfPresent(AimLine.self, forKey: .aimLine)) ?? .on
         pauseHand = (try? c.decodeIfPresent(PauseHand.self, forKey: .pauseHand)) ?? .right
+        replays = (try? c.decodeIfPresent(Bool.self, forKey: .replays)) ?? true
     }
 }

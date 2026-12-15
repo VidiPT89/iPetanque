@@ -13,7 +13,7 @@ let package = Package(
         .target(
             name: "PetanqueCore",
             path: "iPetanque",
-            exclude: ["App.swift", "Assets.xcassets", "Audio", "Design", "Info.plist", "Match", "PrivacyInfo.xcprivacy", "Screens"],
+            exclude: ["App.swift", "Assets.xcassets", "Audio", "Design", "Info.plist", "Match", "PrivacyInfo.xcprivacy", "Resources", "Screens"],
             sources: ["Engine", "Storage", "Localization"]
         ),
         .testTarget(

@@ -140,6 +140,51 @@ final class iPetanqueUITests: XCTestCase {
         XCTAssertTrue(app.buttons["play"].waitForExistence(timeout: 5))
     }
 
+    func testACarreauIsReplayedAndTheMatchGoesOn() {
+        let app = launch(["-demo", "carreau"])
+        let skip = app.buttons["skipReplay"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 20), "The replay never came")
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: skip)
+        wait(for: [gone], timeout: 12)
+        XCTAssertTrue(app.buttons["style.halfLob"].waitForExistence(timeout: 40), "The match never went on")
+    }
+
+    func testThePlayOfTheDayCanBeShared() {
+        let app = launch(["-route", "daily"])
+        let start = app.buttons["startDaily"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        let again = app.buttons["again"]
+        let surface = app.descendants(matching: .any)["throwSurface"]
+        let styles = app.buttons["style.halfLob"]
+        for _ in 0..<2 {
+            let deadline = Date().addingTimeInterval(25)
+            while !styles.exists && !again.exists && Date() < deadline { usleep(300_000) }
+            if again.exists { break }
+            let from = surface.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            from.press(forDuration: 0.15, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 160)), withVelocity: .slow, thenHoldForDuration: 0.1)
+            let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: styles)
+            wait(for: [gone], timeout: 5)
+        }
+        XCTAssertTrue(again.waitForExistence(timeout: 25), "The result never came")
+        let share = app.buttons["shareDaily"]
+        XCTAssertTrue(share.waitForExistence(timeout: 5))
+        share.tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10), "The share sheet never opened")
+    }
+
+    func testFrenchAndSpanish() {
+        let app = launch()
+        app.buttons["settingsGear"].tap()
+        XCTAssertTrue(app.buttons["language.fr"].waitForExistence(timeout: 3))
+        app.buttons["language.fr"].tap()
+        XCTAssertTrue(app.buttons["Fermer"].waitForExistence(timeout: 2))
+        app.buttons["language.es"].tap()
+        XCTAssertTrue(app.buttons["Cerrar"].waitForExistence(timeout: 2))
+        app.buttons["closeSettings"].tap()
+        XCTAssertEqual(app.buttons["play"].label, "Jugar")
+    }
+
     func testRestartingFromThePauseStartsANewGame() {
         let app = launch()
         startMatchAndWaitForTurn(app)

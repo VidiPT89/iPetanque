@@ -64,12 +64,16 @@ struct Records: Codable, Equatable, Sendable {
     var bestDayStreak = 0
     var lastDailyWin: String?
     var lastDailyPlayed: String?
+    /// Tries at the Play of the Day on `lastDailyPlayed`, up to the first success.
+    var dailyTries = 0
+    /// In how many tries that day was solved; nil while it is not.
+    var dailySolvedIn: Int?
 
     init() {}
 
     enum CodingKeys: String, CodingKey {
         case matches, wins, endsWon, biggestEnd, carreaux, championWins, cups, fannies
-        case dailyWins, dayStreak, bestDayStreak, lastDailyWin, lastDailyPlayed
+        case dailyWins, dayStreak, bestDayStreak, lastDailyWin, lastDailyPlayed, dailyTries, dailySolvedIn
     }
 
     init(from decoder: Decoder) throws {
@@ -88,6 +92,8 @@ struct Records: Codable, Equatable, Sendable {
         bestDayStreak = int(.bestDayStreak)
         lastDailyWin = try? c.decodeIfPresent(String.self, forKey: .lastDailyWin)
         lastDailyPlayed = try? c.decodeIfPresent(String.self, forKey: .lastDailyPlayed)
+        dailyTries = int(.dailyTries)
+        dailySolvedIn = try? c.decodeIfPresent(Int.self, forKey: .dailySolvedIn)
     }
 
     /// The day streak as it stands today: a missed day resets it.
@@ -105,17 +111,21 @@ struct PlayerProgress: Codable, Equatable, Sendable {
     var terrain: TerrainKind = .square
     var format: MatchFormat = .singles
     var level: RivalLevel = .beginner
+    /// The last rival played; nil before there was a choice, when the level decides.
+    var rival: RivalPersona?
     /// Best points per workshop.
     var training: [String: Int] = [:]
     /// Best points per academy lesson.
     var lessons: [String: Int] = [:]
     /// The next tournament round to play, when a run is on.
     var tournamentRound: Int?
+    /// The app version in which a review was last asked for.
+    var reviewAskedIn: String?
 
     init() {}
 
     enum CodingKeys: String, CodingKey {
-        case records, unlocked, selected, terrain, format, level, training, lessons, tournamentRound
+        case records, unlocked, selected, terrain, format, level, training, lessons, tournamentRound, rival, reviewAskedIn
     }
 
     init(from decoder: Decoder) throws {
@@ -134,6 +144,8 @@ struct PlayerProgress: Codable, Equatable, Sendable {
         training = (try? c.decodeIfPresent([String: Int].self, forKey: .training)) ?? [:]
         lessons = (try? c.decodeIfPresent([String: Int].self, forKey: .lessons)) ?? [:]
         tournamentRound = (try? c.decodeIfPresent(Int.self, forKey: .tournamentRound)).flatMap { $0 }
+        rival = (try? c.decodeIfPresent(String.self, forKey: .rival)).flatMap { $0 }.flatMap(RivalPersona.init(rawValue:))
+        reviewAskedIn = (try? c.decodeIfPresent(String.self, forKey: .reviewAskedIn)).flatMap { $0 }
     }
 
     func encode(to encoder: Encoder) throws {
@@ -147,6 +159,8 @@ struct PlayerProgress: Codable, Equatable, Sendable {
         try c.encode(training, forKey: .training)
         try c.encode(lessons, forKey: .lessons)
         try c.encodeIfPresent(tournamentRound, forKey: .tournamentRound)
+        try c.encodeIfPresent(rival?.rawValue, forKey: .rival)
+        try c.encodeIfPresent(reviewAskedIn, forKey: .reviewAskedIn)
     }
 
     var trainingStars: Int {
@@ -168,6 +182,11 @@ struct PlayerProgress: Codable, Equatable, Sendable {
         case let .cups(n): return records.cups >= n
         case let .fannies(n): return records.fannies >= n
         }
+    }
+
+    /// A review is asked for once per version, after a win, and only from someone who has won a few matches.
+    func shouldAskForReview(version: String) -> Bool {
+        records.wins >= 3 && reviewAskedIn != version
     }
 
     /// Opens every set whose requirement is now met. Returns the new ones.
@@ -230,7 +249,15 @@ struct PlayerProgress: Codable, Equatable, Sendable {
     @discardableResult
     mutating func recordDaily(day: String, achieved: Bool, carreaux: Int = 0) -> [BouleSet] {
         records.carreaux += carreaux
+        if records.lastDailyPlayed != day {
+            records.dailyTries = 0
+            records.dailySolvedIn = nil
+        }
         records.lastDailyPlayed = day
+        if records.dailySolvedIn == nil {
+            records.dailyTries += 1
+            if achieved { records.dailySolvedIn = records.dailyTries }
+        }
         if achieved && records.lastDailyWin != day {
             let gap = records.lastDailyWin.flatMap { DayKey.daysBetween($0, day) }
             records.dayStreak = gap == 1 ? records.dayStreak + 1 : 1

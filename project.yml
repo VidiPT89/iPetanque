@@ -23,7 +23,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, pt-PT]
+        CFBundleLocalizations: [en, pt-PT, fr, es]
+        NSPhotoLibraryAddUsageDescription: Saves the Play of the Day card to your photos, only when you choose to.
         LSApplicationCategoryType: public.app-category.sports-games
         ITSAppUsesNonExemptEncryption: false
         CADisableMinimumFrameDurationOnPhone: true

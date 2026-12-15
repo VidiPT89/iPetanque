@@ -57,6 +57,9 @@ final class GameScene: SKScene {
     private var ambient: SKEmitterNode?
     private var nextFlyer = 6.0
 
+    /// For the distances on the tape.
+    var locale = Locale.current
+
     init(terrain: TerrainKind, field: TerrainField, size: CGSize) {
         self.terrain = terrain
         look = TerrainLook.of(terrain)
@@ -219,6 +222,10 @@ final class GameScene: SKScene {
             goalPos = Vec3(jack.x * 0.7, jack.y - 3.2, 2.3)
             goalTarget = Vec3(jack.x, jack.y + 0.25, 0)
             rate = 1.8
+        case let .replay(at):
+            goalPos = Vec3(at.x + 0.75, at.y - 1.5, 0.6)
+            goalTarget = Vec3(at.x, at.y + 0.1, 0.08)
+            rate = 6
         case .showcase:
             showcaseTime += dt
             let t = showcaseTime
@@ -595,7 +602,7 @@ final class GameScene: SKScene {
             nodes.0.lineWidth = winner ? 4 : 3
             nodes.0.glowWidth = winner ? 3 : 0
             let cm = gap * 100 * progress
-            nodes.1.text = cm < 10 ? String(format: "%.1f cm", cm) : String(format: "%.0f cm", cm)
+            nodes.1.text = cm < 10 ? String(format: "%.1f cm", locale: locale, cm) : String(format: "%.0f cm", cm)
             nodes.1.fontColor = winner ? UIColor(hex: 0xFCBB00) : .white
             nodes.1.setScale(winner ? 1.2 : 1)
         }

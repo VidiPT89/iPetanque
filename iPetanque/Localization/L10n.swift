@@ -1,9 +1,9 @@
 import Foundation
 
-/// Text catalogue in Portuguese (Portugal) and English, with the same keys.
+/// Text catalogue in Portuguese (Portugal), English, French and Spanish, with the same keys.
 /// The language is chosen in Settings and does not follow the system after the first launch.
 enum L10n {
-    /// The three authorship lines. Fixed, in both languages.
+    /// The three authorship lines. Fixed, in every language.
     static let developedBy = "Developed by David Arsénio Martins"
     static let website = "https://ividi.dev/"
     static let github = "https://github.com/VidiPT89/"
@@ -16,7 +16,7 @@ enum L10n {
 
         // Formats, levels, terrains
         case singles, doubles, triples, singlesNote, doublesNote, triplesNote
-        case beginner, club, champion, beginnerNote, clubNote, championNote
+        case beginner, club, champion, joaquimNote, chicoNote, odeteNote, marcelNote
         case square, garden, beach, pines, boulodrome
         case squareNote, gardenNote, beachNote, pinesNote, boulodromeNote
         case morning, afternoon, dusk
@@ -41,6 +41,7 @@ enum L10n {
         // Daily
         case takePoint, scoreTwo, inHandOne, inHandTwo, streak, dailyDoneToday
         case dailySuccess, dailyFail, tryAgain, dailyObjective
+        case share, solvedFirstTry, solvedInTries, triesSoFar, shareChallenge
 
         // Tournament
         case roundGroup, roundQuarter, roundSemi, roundFinal, roundOf, playRound, cupWon
@@ -61,9 +62,9 @@ enum L10n {
         case throwsTitle, throwsBody, historyBody1, historyBody2, historyBody3
 
         // Settings
-        case language, portuguese, english, appearance, dark, light, system
+        case language, portuguese, english, french, spanish, appearance, dark, light, system
         case sound, effects, ambience, haptics, game, matchTo, points13, points7
-        case sensitivity, aimLine, aimOn, aimShort, aimOff, pauseButton, left, right
+        case sensitivity, aimLine, aimOn, aimShort, aimOff, pauseButton, left, right, replay, replays
         case about, version, privacy, privacyText, reset, resetConfirm, resetDo, saveFailed
 
         // Accessibility
@@ -85,8 +86,16 @@ enum L10n {
     }
 
     static func text(_ key: Key, _ lang: Language) -> String {
-        let table = lang == .pt ? pt : en
-        return table[key] ?? en[key] ?? key.rawValue
+        return table(lang)[key] ?? en[key] ?? key.rawValue
+    }
+
+    static func table(_ lang: Language) -> [Key: String] {
+        switch lang {
+        case .pt: return pt
+        case .en: return en
+        case .fr: return fr
+        case .es: return es
+        }
     }
 
     static let pt: [Key: String] = [
@@ -139,9 +148,10 @@ enum L10n {
         .beginner: "Principiante",
         .club: "Jogador de Clube",
         .champion: "Campeão",
-        .beginnerNote: "Aponta sempre e falha muito.",
-        .clubNote: "Lê o terreno e sabe quando atirar.",
-        .championNote: "Atira, protege o ponto e quase não falha.",
+        .joaquimNote: "Aponta sempre, falha muito e deixa o bolim perto.",
+        .chicoNote: "Atira a tudo o que vê e lança o bolim para longe.",
+        .odeteNote: "Aponta com paciência e só atira em último recurso.",
+        .marcelNote: "Atira, protege o ponto e quase não falha.",
         .square: "Largo da Aldeia",
         .garden: "Jardim da Vila",
         .beach: "Praia ao Fim do Dia",
@@ -228,6 +238,11 @@ enum L10n {
         .dailyFail: "Não foi desta.",
         .tryAgain: "Tentar outra vez",
         .dailyObjective: "Objetivo",
+        .share: "Partilhar",
+        .solvedFirstTry: "Feita à primeira",
+        .solvedInTries: "Feita em %d tentativas",
+        .triesSoFar: "Tentativas: %d",
+        .shareChallenge: "E tu, fazes melhor?",
 
         .roundGroup: "Fase de grupos",
         .roundQuarter: "Quartos de final",
@@ -296,6 +311,8 @@ enum L10n {
         .language: "Idioma",
         .portuguese: "Português (PT-PT)",
         .english: "English",
+        .french: "Français",
+        .spanish: "Español",
         .appearance: "Aparência",
         .dark: "Escuro",
         .light: "Claro",
@@ -316,6 +333,8 @@ enum L10n {
         .pauseButton: "Botão de pausa",
         .left: "Esquerda",
         .right: "Direita",
+        .replay: "Repetição",
+        .replays: "Repetições em câmara lenta",
         .about: "Sobre",
         .version: "Versão",
         .privacy: "Privacidade",
@@ -433,9 +452,10 @@ enum L10n {
         .beginner: "Beginner",
         .club: "Club Player",
         .champion: "Champion",
-        .beginnerNote: "Always points, often misses.",
-        .clubNote: "Reads the ground and knows when to shoot.",
-        .championNote: "Shoots, guards the point, rarely misses.",
+        .joaquimNote: "Always points, often misses, and keeps the jack close.",
+        .chicoNote: "Shoots at everything in sight and throws the jack far.",
+        .odeteNote: "Points with patience and shoots only as a last resort.",
+        .marcelNote: "Shoots, guards the point, rarely misses.",
         .square: "Village Square",
         .garden: "Town Garden",
         .beach: "Beach at Dusk",
@@ -522,6 +542,11 @@ enum L10n {
         .dailyFail: "Not this time.",
         .tryAgain: "Try again",
         .dailyObjective: "Goal",
+        .share: "Share",
+        .solvedFirstTry: "Solved on the first try",
+        .solvedInTries: "Solved in %d tries",
+        .triesSoFar: "Tries: %d",
+        .shareChallenge: "Can you do better?",
 
         .roundGroup: "Group stage",
         .roundQuarter: "Quarter-final",
@@ -590,6 +615,8 @@ enum L10n {
         .language: "Language",
         .portuguese: "Português (PT-PT)",
         .english: "English",
+        .french: "Français",
+        .spanish: "Español",
         .appearance: "Appearance",
         .dark: "Dark",
         .light: "Light",
@@ -610,6 +637,8 @@ enum L10n {
         .pauseButton: "Pause button",
         .left: "Left",
         .right: "Right",
+        .replay: "Replay",
+        .replays: "Slow-motion replays",
         .about: "About",
         .version: "Version",
         .privacy: "Privacy",
