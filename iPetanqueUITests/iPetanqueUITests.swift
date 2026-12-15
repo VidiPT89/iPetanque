@@ -105,6 +105,56 @@ final class iPetanqueUITests: XCTestCase {
         XCTAssertTrue(board.label.contains("2 of 5"), board.label)
     }
 
+    /// "Play again" used to keep the finished game on screen, with its result.
+    func testPlayingAgainStartsANewGame() {
+        let app = launch(["-route", "play.roll"])
+        let chip = app.descendants(matching: .any)["lessonChip"]
+        let surface = app.descendants(matching: .any)["throwSurface"]
+        let again = app.buttons["again"]
+        for _ in 0..<5 {
+            XCTAssertTrue(chip.waitForExistence(timeout: 20), "The next attempt never came")
+            let from = surface.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+            from.press(forDuration: 0.15, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: .slow, thenHoldForDuration: 0.1)
+            let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: chip)
+            wait(for: [gone], timeout: 4)
+        }
+        XCTAssertTrue(again.waitForExistence(timeout: 20), "The result never came")
+        again.tap()
+        XCTAssertTrue(chip.waitForExistence(timeout: 10), "The new game never started")
+        XCTAssertFalse(again.exists, "The old result is still on screen")
+        let board = app.descendants(matching: .any)["scoreboard"]
+        XCTAssertTrue(board.label.contains("1 of 5"), board.label)
+    }
+
+    func testPlayingAgainAfterLosingAMatchReachesTheFirstTurn() {
+        let app = launch(["-demo", "lost"])
+        let again = app.buttons["again"]
+        XCTAssertTrue(again.waitForExistence(timeout: 20), "The result never came")
+        again.tap()
+        XCTAssertTrue(app.buttons["style.halfLob"].waitForExistence(timeout: 40), "The new match never started")
+        XCTAssertFalse(again.exists, "The old result is still on screen")
+        let board = app.descendants(matching: .any)["scoreboard"]
+        XCTAssertTrue(board.label.contains("You, 0, End 1"), board.label)
+        app.buttons["pause"].tap()
+        app.buttons["leave"].tap()
+        XCTAssertTrue(app.buttons["play"].waitForExistence(timeout: 5))
+    }
+
+    func testRestartingFromThePauseStartsANewGame() {
+        let app = launch()
+        startMatchAndWaitForTurn(app)
+        app.buttons["pause"].tap()
+        let resume = app.buttons["resume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 3))
+        app.buttons["restart"].tap()
+        let confirm = app.sheets.buttons["Restart"].exists ? app.sheets.buttons["Restart"] : app.buttons.matching(NSPredicate(format: "label == 'Restart' AND identifier != 'restart'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: resume)
+        wait(for: [gone], timeout: 5)
+        XCTAssertTrue(app.buttons["style.halfLob"].waitForExistence(timeout: 40), "The new match never started")
+    }
+
     /// The link sits just above a terrain postcard, whose wide backdrop used to take its touches.
     func testTheRulesLeadToTheAcademy() {
         let app = launch(["-route", "rules"])

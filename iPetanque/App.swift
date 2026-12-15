@@ -51,8 +51,8 @@ struct RootView: View {
                 .environment(app)
                 .preferredColorScheme(scheme)
         }
-        .fullScreenCover(item: $model.activeMatch) { config in
-            MatchView(config: config, app: app)
+        .fullScreenCover(isPresented: Binding(get: { app.activeMatch != nil }, set: { if !$0 { app.activeMatch = nil } })) {
+            MatchCover(app: app)
                 .environment(app)
                 .preferredColorScheme(scheme)
         }
@@ -69,6 +69,33 @@ struct RootView: View {
                         app.saveFailedNotice = false
                     }
             }
+        }
+    }
+}
+
+/// The game on screen. The cover stays up when a new game replaces the current one ("Play again", "Restart",
+/// next round): presenting by item would close and reopen it, which stops the new game as it starts.
+private struct MatchCover: View {
+    let app: AppModel
+    /// Kept while the cover slides away, when there is no active match any more.
+    @State private var config: MatchConfig?
+
+    init(app: AppModel) {
+        self.app = app
+        _config = State(initialValue: app.activeMatch)
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let config {
+                // A new identity for each game, so it gets its own controller and scene.
+                MatchView(config: config, app: app)
+                    .id(config.id)
+            }
+        }
+        .onChange(of: app.activeMatch, initial: true) { _, new in
+            if let new { config = new }
         }
     }
 }

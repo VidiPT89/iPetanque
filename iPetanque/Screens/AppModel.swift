@@ -96,6 +96,11 @@ final class AppModel {
             rules.endNumber = 4
             rules.end.thrown = [1, 2]
             rules.end.lastThrower = .b
+            if demo == "lost" {
+                // Every boule is down and the rival's point ends the match.
+                rules.score = [6, 12]
+                rules.end.thrown = [3, 3]
+            }
             var world = World(field: TerrainField(kind: config.terrain, seed: config.seed), seed: config.seed)
             world.place(.jack, at: Vec2(0.15, 8.3))
             world.place(.boule(.b), at: Vec2(0.06, 8.16))
