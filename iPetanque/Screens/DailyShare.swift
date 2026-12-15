@@ -20,6 +20,7 @@ extension AppModel {
         let streak = progress.records.currentDayStreak(today: play.day)
         if streak > 1 { lines.append("🔥 \(t(.streak, streak))") }
         lines.append(t(.shareChallenge))
+        lines.append(L10n.appStore)
         return lines.joined(separator: "\n")
     }
 }

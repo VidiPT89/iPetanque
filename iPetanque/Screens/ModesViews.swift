@@ -37,7 +37,7 @@ struct TrainingView: View {
                     .accessibilityIdentifier("workshop.\(w.rawValue)")
                     .cascade(i, shown: shown)
                 }
-                Text("\(app.t(.stars)): \(app.progress.trainingStars) / 9")
+                Text("\(app.t(.stars))\(app.lang.colon)\(app.progress.trainingStars) / 9")
                     .font(Typo.label)
                     .foregroundStyle(Palette.secondaryText)
                     .padding(.top, 6)
@@ -272,7 +272,7 @@ struct TournamentView: View {
                 .accessibilityIdentifier("startTournament")
                 .cascade(6, shown: shown)
                 if app.progress.records.cups > 0 {
-                    Label("\(app.t(.recCups)): \(app.progress.records.cups)", systemImage: "trophy")
+                    Label("\(app.t(.recCups))\(app.lang.colon)\(app.progress.records.cups)", systemImage: "trophy")
                         .font(Typo.label)
                         .foregroundStyle(Palette.accentText)
                 }

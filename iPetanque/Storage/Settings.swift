@@ -9,6 +9,9 @@ enum Language: String, Codable, CaseIterable, Sendable {
         return Language(rawValue: String(first.prefix { $0 != "-" && $0 != "_" })) ?? .en
     }
 
+    /// Between a label and its value; French puts a space before it.
+    var colon: String { self == .fr ? "\u{00A0}: " : ": " }
+
     /// For numbers and dates, so they match the texts.
     var locale: Locale {
         switch self {

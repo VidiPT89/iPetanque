@@ -106,7 +106,7 @@ struct MatchView: View {
 
     /// For VoiceOver: the throw being prepared, then where the jack and the closest boule are.
     private var throwDescription: String {
-        var parts = [app.t(controller.style.nameKey), "\(app.t(.power)): \(app.t(.powerValue, Int(axPower * 100)))"]
+        var parts = [app.t(controller.style.nameKey), "\(app.t(.power))\(app.lang.colon)\(app.t(.powerValue, Int(axPower * 100)))"]
         let degrees = Int((abs(axLateral) * 180 / .pi).rounded())
         parts.append(degrees == 0 ? app.t(.aimStraight) : app.t(.aimOffset, app.t(axLateral < 0 ? .left : .right), degrees))
         if let jack = controller.world.liveJack {

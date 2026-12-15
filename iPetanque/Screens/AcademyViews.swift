@@ -59,7 +59,7 @@ struct AcademyView: View {
                     .accessibilityIdentifier("lesson.\(lesson.rawValue)")
                     .cascade(i + 1, shown: shown)
                 }
-                Text("\(app.t(.stars)): \(app.progress.academyStars) / \(Lesson.allCases.count * 3)")
+                Text("\(app.t(.stars))\(app.lang.colon)\(app.progress.academyStars) / \(Lesson.allCases.count * 3)")
                     .font(Typo.label)
                     .foregroundStyle(Palette.secondaryText)
                     .padding(.top, 6)

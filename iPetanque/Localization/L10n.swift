@@ -6,6 +6,7 @@ enum L10n {
     /// The three authorship lines. Fixed, in every language.
     static let developedBy = "Developed by David Arsénio Martins"
     static let website = "https://ividi.dev/"
+    static let appStore = "https://apps.apple.com/app/id6845530120"
     static let github = "https://github.com/VidiPT89/"
 
     enum Key: String, CaseIterable, Sendable {
